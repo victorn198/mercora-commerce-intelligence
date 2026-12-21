@@ -1,0 +1,12 @@
+# Mercora: follow a metric from source to screen
+
+The executable paths stay in place. The two contracts sit under documentation so that the package builder, which copies the application directory, never bundles instructions.
+
+| First observation | Start here | Hand off when |
+| --- | --- | --- |
+| Revenue or order counts disagree even with filters cleared | [Snapshot](docs/agent-context/snapshot/CONTEXT.md) | The published tables reconcile, but the screen still differs. |
+| A filter, drill-down, locale or chart changes the result unexpectedly | [Dashboard](docs/agent-context/dashboard/CONTEXT.md) | The underlying table, not the screen query, has the wrong grain. |
+
+**Sources of truth.** Use the [metric dictionary](docs/METRIC_DICTIONARY.md) for business meaning and the [data model](docs/DATA_MODEL.md) for grain. The [build manifest](data/processed/build_manifest.json) records the last build; the [quality report](data/processed/quality_report.json) records validation on the published database. Neither establishes that a later UI change works.
+
+**Handoff.** In the change's PR, record the affected metric or interaction, the files changed, the check actually run and its result. Note any skipped checks; do not replace a failed gate with an older screenshot or QA report.
