@@ -1,6 +1,6 @@
 # Mercora: follow a metric from source to screen
 
-The executable paths stay in place. The two contracts sit under documentation so that the package builder, which copies the application directory, never bundles instructions.
+The executable paths stay in place. The two contracts sit under documentation so that the package builder only ships explicitly listed runtime files, never these instructions.
 
 | First observation | Start here | Hand off when |
 | --- | --- | --- |
