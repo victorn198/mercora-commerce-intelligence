@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import duckdb
 from dash import Dash
 
 from app.callbacks import register_callbacks
@@ -37,10 +38,26 @@ def create_dashboard() -> Dash:
 
     @dashboard.server.get("/health")
     def health():
-        return {
-            "status": "ok",
-            "source_end_date": str(metadata["analysis_end_date"]),
-        }
+        # Check the live, read-only snapshot rather than echoing startup metadata.
+        # This is a bounded readiness probe, not the full release validation.
+        headers = {"Cache-Control": "no-store"}
+        try:
+            with duckdb.connect(str(settings.duckdb_path), read_only=True) as db:
+                row = db.execute(
+                    """
+                    select analysis_end_date
+                    from build_metadata
+                    where analysis_end_date is not null
+                      and exists (select 1 from mart_sales_lines)
+                      and exists (select 1 from mart_customer_orders)
+                    limit 1
+                    """
+                ).fetchone()
+        except (duckdb.Error, OSError):
+            row = None
+        if row is None:
+            return {"status": "unavailable"}, 503, headers
+        return {"status": "ok", "source_end_date": str(row[0])}, 200, headers
 
     return dashboard
 
