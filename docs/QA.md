@@ -17,7 +17,7 @@ Mercora é um estudo de portfólio com dados públicos históricos da Olist. A a
 
 ## Comparar custos antes de trocar a arquitetura
 
-`python -m tools.benchmark_dashboard --rounds 7` compara a mesma soma e quantidade de linhas, com o mesmo recorte, na tabela DuckDB e diretamente no Parquet. O programa aborta se os resultados divergirem. Em seguida mede a leitura de KPIs dos dois períodos e a construção do componente Command Center. Publica a mediana depois de um aquecimento, versões e janela. Compare revisões no mesmo host e com o mesmo número de rodadas; estes tempos **não** incluem transporte, renderização pelo navegador, concorrência nem o serviço público. O custo de construir um componente não é o custo de abrir a página.
+`python -m tools.benchmark_dashboard --rounds 7` compara a mesma soma e quantidade de linhas, com o mesmo recorte, na tabela DuckDB e diretamente no Parquet. O programa aborta se os resultados divergirem. Em seguida mede a leitura de KPIs dos dois períodos e a construção do componente Command Center. Alterna a ordem das leituras, publica mediana, mínimo e máximo após o aquecimento, versões e janela. Compare revisões no mesmo host e com o mesmo número de rodadas; estes tempos **não** incluem transporte, renderização pelo navegador, concorrência nem o serviço público. O custo de construir um componente não é o custo de abrir a página.
 
 ## Revisão visual
 

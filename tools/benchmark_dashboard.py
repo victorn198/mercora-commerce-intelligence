@@ -14,14 +14,22 @@ from app.repository import AnalyticsRepository, FilterState
 from pipeline.config import Settings
 
 
-def timed(fn, count):
-    fn()  # Warm each workload independently; report medians, not a single fast run.
-    samples = []
-    for _ in range(count):
-        start = perf_counter()
+def measure(functions, rounds):
+    for fn in functions.values():
         fn()
-        samples.append((perf_counter() - start) * 1000)
-    return round(statistics.median(samples), 2)
+    samples = {name: [] for name in functions}
+    items = list(functions.items())
+    for i in range(rounds):
+        # Reverse the order every other round to reduce drift between workloads.
+        for name, fn in (items if i % 2 == 0 else reversed(items)):
+            start = perf_counter()
+            fn()
+            samples[name].append((perf_counter() - start) * 1000)
+    return {
+        name: {"median": round(statistics.median(s), 2),
+               "min": round(min(s), 2), "max": round(max(s), 2)}
+        for name, s in samples.items()
+    }
 
 
 def main():
@@ -48,17 +56,19 @@ def main():
         expected = native()
         if expected != columnar():
             raise ValueError("Database and Parquet disagree for the same date slice")
-        storage = {"duckdb_sql": timed(native, rounds), "parquet_sql": timed(columnar, rounds)}
+        storage = measure({"duckdb_sql": native, "parquet_sql": columnar}, rounds)
     # No artificial shared database connection for the application timings.
     state = FilterState(as_of=end, window_days=30)
     results = {
         "python": platform.python_version(), "duckdb": version("duckdb"),
         "dash": version("dash"), "rounds_after_warmup": rounds,
         "as_of": str(end), "days": 30, "item_rows": expected[0], "item_revenue_brl": expected[1],
-        "median_ms": {
+        "warm_ms": {
             **storage,
-            "repository_current_and_previous_kpis": timed(lambda: repo.current_and_previous_kpis(state), rounds),
-            "server_command_component": timed(lambda: _command_page(repo, state), rounds),
+            **measure({
+                "repository_current_and_previous_kpis": lambda: repo.current_and_previous_kpis(state),
+                "server_command_component": lambda: _command_page(repo, state),
+            }, rounds),
         },
     }
     print(json.dumps(results, indent=2))
