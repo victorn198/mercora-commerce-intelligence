@@ -101,3 +101,38 @@ def test_navigation_and_global_window_filter(chrome, local_url):
     chrome.get(local_url + "?page=retention&lang=pt")
     text_is(title, "Retenção e recompra")
     assert not [e["message"] for e in chrome.get_log("browser") if e["level"] == "SEVERE"]
+
+
+def test_mobile_keyboard_drill_and_language_preference(chrome, local_url):
+    """The same category must drill to real products in English without a mouse."""
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.common.keys import Keys
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    wait = WebDriverWait(chrome, 30)
+    try:
+        for width in (320, 390, 820, 1440):
+            chrome.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
+                "width": width, "height": 800, "deviceScaleFactor": 1, "mobile": False,
+            })
+            chrome.get(local_url + "?page=revenue&lang=pt")
+            wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "#category-chart .barlayer .point path"))
+            assert chrome.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
+            assert chrome.find_element(By.CSS_SELECTOR, ".kpi-value").rect["y"] < 550
+        chrome.find_element(By.ID, "language-en").send_keys(Keys.ENTER)
+        wait.until(lambda d: d.find_element(By.TAG_NAME, "html").get_attribute("lang") == "en")
+        chrome.get(local_url + "?page=revenue")  # no explicit language: keep the saved preference
+        summary = wait.until(lambda d: next((el for el in d.find_elements(By.CSS_SELECTOR,
+            ".category-picker summary") if el.text == "Choose a category"), False))
+        assert chrome.find_element(By.ID, "nav-revenue").get_attribute("aria-current") == "page"
+        summary.send_keys(Keys.ENTER)
+        choice = chrome.find_element(By.CSS_SELECTOR, ".category-options button")
+        category = choice.text
+        choice.send_keys(Keys.ENTER)
+        wait.until(lambda d: any(h.text.casefold() == f"Products in {category}".casefold()
+                                 for h in d.find_elements(By.CSS_SELECTOR, ".panel h3")))
+        wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "#category-chart .barlayer .point path"))
+        chrome.find_element(By.ID, "category-drill-up").send_keys(Keys.ENTER)
+        wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, ".category-picker summary"))
+    finally:
+        chrome.execute_cdp_cmd("Emulation.clearDeviceMetricsOverride", {})
