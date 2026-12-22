@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import duckdb
 
 from .config import Settings
-
+from .snapshot import snapshot_checks
 
 CHECKS = {
     "orders_unique": "select count(*) = count(distinct order_id) from fact_orders",
@@ -26,7 +26,9 @@ CHECKS = {
 }
 
 
-def run_validation(settings: Settings, fail_on_error: bool = True) -> dict:
+def run_validation(
+    settings: Settings, fail_on_error: bool = True, *, write_report: bool = True
+) -> dict:
     if not settings.duckdb_path.exists():
         raise FileNotFoundError(f"Build the database first: {settings.duckdb_path}")
 
@@ -35,8 +37,10 @@ def run_validation(settings: Settings, fail_on_error: bool = True) -> dict:
             name: bool(connection.execute(query).fetchone()[0])
             for name, query in CHECKS.items()
         }
-        metrics = connection.execute(
-            """
+        checks.update(snapshot_checks(connection, settings))
+        metrics = (
+            connection.execute(
+                """
             select
                 count(*) as orders,
                 count(distinct customer_key) as customers,
@@ -45,14 +49,23 @@ def run_validation(settings: Settings, fail_on_error: bool = True) -> dict:
                 round(sum(freight_value), 2) as freight
             from mart_orders
             """
-        ).fetchdf().to_dict("records")[0]
+            )
+            .fetchdf()
+            .to_dict("records")[0]
+        )
 
     report_path = settings.processed_dir / "quality_report.json"
-    validated_at = datetime.now(timezone.utc).isoformat()
-    if report_path.exists():
+    validated_at = datetime.now(UTC).isoformat()
+    try:
         previous = json.loads(report_path.read_text(encoding="utf-8"))
-        if previous.get("checks") == checks and previous.get("metrics") == metrics:
-            validated_at = previous.get("validated_at_utc", validated_at)
+    except (OSError, ValueError):
+        previous = None
+    if (
+        isinstance(previous, dict)
+        and previous.get("checks") == checks
+        and previous.get("metrics") == metrics
+    ):
+        validated_at = previous.get("validated_at_utc", validated_at)
 
     report = {
         "validated_at_utc": validated_at,
@@ -60,9 +73,10 @@ def run_validation(settings: Settings, fail_on_error: bool = True) -> dict:
         "checks": checks,
         "metrics": metrics,
     }
-    report_path.write_text(
-        json.dumps(report, indent=2, default=str), encoding="utf-8"
-    )
+    if write_report and previous != report:
+        report_path.write_text(
+            json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8"
+        )
     print(json.dumps(report, indent=2, default=str))
     if fail_on_error and report["status"] != "passed":
         raise RuntimeError("One or more data quality checks failed")
