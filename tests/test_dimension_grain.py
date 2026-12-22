@@ -22,6 +22,12 @@ def test_multi_item_orders_do_not_reweight_delivery_or_reviews(tmp_path):
             """
         )
         db.execute("alter table mart_sales_lines add column customer_city varchar default 'Santos'")
+        db.execute("""
+            create table mart_orders as
+            select order_id, any_value(purchase_date) as purchase_date,
+                   sum(item_revenue) as item_revenue, sum(freight_value) as freight_value
+            from mart_sales_lines group by order_id
+        """)
     repo = AnalyticsRepository(path)
     state = FilterState(date(2018, 8, 31))
     for frame, dimension in (
