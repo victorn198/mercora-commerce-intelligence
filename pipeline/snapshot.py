@@ -86,6 +86,25 @@ def _parquet_matches(connection, table: str, path: Path) -> bool:
         return False
 
 
+def _historical_queries_available(connection) -> bool:
+    # File hashes alone cannot prove the published database can serve the dashboard.
+    # Probe a real historical cutoff on both runtime table macros, with their public schemas.
+    try:
+        for macro, table in (
+            ("customers_at", "mart_customers"),
+            ("cohorts_at", "mart_cohorts"),
+        ):
+            expected = connection.execute(f"select * from {table} limit 0").description
+            query = connection.execute(
+                f"select * from {macro}(date '2018-03-31') limit 1"
+            )
+            if query.description != expected or query.fetchone() is None:
+                return False
+    except duckdb.Error:
+        return False
+    return True
+
+
 def snapshot_checks(connection, settings: Settings) -> dict[str, bool]:
     actual = {
         r[0]
@@ -94,6 +113,7 @@ def snapshot_checks(connection, settings: Settings) -> dict[str, bool]:
         ).fetchall()
     }
     checks = {"published_tables_exact": actual == set(PUBLISHED_TABLES)}
+    checks["historical_queries_available"] = _historical_queries_available(connection)
     try:
         manifest = json.loads(
             (settings.processed_dir / "build_manifest.json").read_text(encoding="utf-8")

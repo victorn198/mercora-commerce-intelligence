@@ -255,6 +255,7 @@ def test_artifact_gate_blocks_bad_snapshot(tmp_path, failure):
     if failure not in {"altered", "wrong_schema"}:
         assert not report["checks"]["manifest_matches_snapshot"]
 
+
 def test_historical_macro_required_even_when_manifest_matches(tmp_path):
     """An incomplete published DuckDB must not pass while the dashboard's past-date route fails."""
     s = staged_snapshot(tmp_path)
@@ -264,8 +265,12 @@ def test_historical_macro_required_even_when_manifest_matches(tmp_path):
     with duckdb.connect(str(snapshot)) as conn:
         conn.execute("drop macro if exists cohorts_at")
     with duckdb.connect(str(snapshot), read_only=True) as conn:
-        (tmp_path / "build_manifest.json").write_text(json.dumps(make_manifest(conn, s)))
+        (tmp_path / "build_manifest.json").write_text(
+            json.dumps(make_manifest(conn, s))
+        )
         with pytest.raises(duckdb.CatalogException):
             conn.execute("select * from cohorts_at(date '2018-03-31') limit 1")
     report = run_validation(s, fail_on_error=False, write_report=False)
-    assert report["status"] == "failed", "published app query fails but validator passes"
+    assert report["status"] == "failed", (
+        "published app query fails but validator passes"
+    )
