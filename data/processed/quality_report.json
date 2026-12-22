@@ -1,5 +1,5 @@
 {
-  "validated_at_utc": "2026-12-22T04:11:12.107754+00:00",
+  "validated_at_utc": "2026-12-22T04:14:40.102489+00:00",
   "status": "passed",
   "checks": {
     "orders_unique": true,
@@ -17,6 +17,7 @@
     "critical_fields_present": true,
     "no_sensitive_columns": true,
     "published_tables_exact": true,
+    "historical_queries_available": true,
     "manifest_matches_snapshot": true,
     "mart_orders_parquet_matches": true,
     "mart_sales_lines_parquet_matches": true,
