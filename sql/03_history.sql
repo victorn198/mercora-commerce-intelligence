@@ -14,7 +14,7 @@ rollup as (
            min(purchase_date) as first_purchase_date,
            max(purchase_date) as last_purchase_date,
            count(*) as lifetime_orders,
-           sum(item_revenue) as lifetime_revenue,
+           sum(item_revenue::decimal(18, 2))::double as lifetime_revenue,
            avg(review_score) as average_review,
            avg(is_on_time::int) as on_time_rate,
            max(purchase_date) filter(where customer_order_number = 2) as second_purchase_date,

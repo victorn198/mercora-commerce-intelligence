@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "built_at_utc": "2026-12-22T04:09:40.419116+00:00",
+  "built_at_utc": "2026-12-22T04:11:09.212966+00:00",
   "build_database": "commerce.duckdb",
   "published_database": "commerce_app.duckdb",
   "artifacts": {
     "commerce_app.duckdb": {
       "bytes": 41955328,
-      "sha256": "8abeda8d53b29d844af155fb4cd5e8434c1c4866681072b9ea69efd933033c44"
+      "sha256": "d22a670c284eb81297f1264049616e2d18288c00c7d8be4e7569c12335f0184a"
     },
     "mart_orders.parquet": {
       "bytes": 6347202,
@@ -17,12 +17,12 @@
       "sha256": "577632440bc80f610cc6b9602dacd8a5b7b7cd7dd88e512bfe9e587e798c6ef4"
     },
     "mart_customers.parquet": {
-      "bytes": 1470979,
-      "sha256": "31738133a7aae63a7c86899d4c49bcc01af5ef0ee543bec261cb2e8da60c97b3"
+      "bytes": 1466427,
+      "sha256": "4884e790085b1afb3f473ede987b7757a097f6d8a1f3507641f383504ddaaabe"
     },
     "mart_cohorts.parquet": {
-      "bytes": 3286,
-      "sha256": "58f314bf728ef837736ca4178e63b9890c194c8ac54eb733b80c645236d9b794"
+      "bytes": 3278,
+      "sha256": "5e6c44ed2d5106cd968144761483a2f8e6326f8cb1507ef541e8d260e39d99c0"
     }
   },
   "tables": {

@@ -64,8 +64,10 @@ def test_missing_and_after_boundary_views_are_safe(repository):
     assert repository.cohort_matrix(date(2020, 1, 1)).equals(repository.cohort_matrix(repository.analysis_end))
 
 
-def test_materialized_snapshot_and_historical_macros_agree(repository):
+@pytest.mark.parametrize("threads", [1, 4])
+def test_materialized_snapshot_and_historical_macros_agree(repository, threads):
     with repository._connect() as c:
+        c.execute(f"set threads = {threads}")
         for entity in ("customers", "cohorts"):
             assert not c.execute(f"""
                 with history as (select * from {entity}_at(?::date))
