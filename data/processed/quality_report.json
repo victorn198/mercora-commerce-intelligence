@@ -1,5 +1,5 @@
 {
-  "validated_at_utc": "2026-07-22T21:05:16.309920+00:00",
+  "validated_at_utc": "2026-12-22T04:09:43.040138+00:00",
   "status": "passed",
   "checks": {
     "orders_unique": true,
@@ -15,7 +15,13 @@
     "customer_hash_unique": true,
     "historical_dates_bounded": true,
     "critical_fields_present": true,
-    "no_sensitive_columns": true
+    "no_sensitive_columns": true,
+    "published_tables_exact": true,
+    "manifest_matches_snapshot": true,
+    "mart_orders_parquet_matches": true,
+    "mart_sales_lines_parquet_matches": true,
+    "mart_customers_parquet_matches": true,
+    "mart_cohorts_parquet_matches": true
   },
   "metrics": {
     "orders": 99441,

@@ -1,14 +1,45 @@
 {
-  "built_at_utc": "2026-07-16T23:52:57.307105+00:00",
-  "build_database": "D:\\projects\\retail-revenue-retention-analytics\\data\\processed\\commerce.duckdb",
-  "published_database": "D:\\projects\\retail-revenue-retention-analytics\\data\\processed\\commerce_app.duckdb",
+  "version": 1,
+  "built_at_utc": "2026-12-22T04:09:40.419116+00:00",
+  "build_database": "commerce.duckdb",
+  "published_database": "commerce_app.duckdb",
+  "artifacts": {
+    "commerce_app.duckdb": {
+      "bytes": 41955328,
+      "sha256": "8abeda8d53b29d844af155fb4cd5e8434c1c4866681072b9ea69efd933033c44"
+    },
+    "mart_orders.parquet": {
+      "bytes": 6347202,
+      "sha256": "9f24385b2603b36334691a5f388bc60c180e822c2c905ef1e0706d18106e3515"
+    },
+    "mart_sales_lines.parquet": {
+      "bytes": 5616504,
+      "sha256": "577632440bc80f610cc6b9602dacd8a5b7b7cd7dd88e512bfe9e587e798c6ef4"
+    },
+    "mart_customers.parquet": {
+      "bytes": 1470979,
+      "sha256": "31738133a7aae63a7c86899d4c49bcc01af5ef0ee543bec261cb2e8da60c97b3"
+    },
+    "mart_cohorts.parquet": {
+      "bytes": 3286,
+      "sha256": "58f314bf728ef837736ca4178e63b9890c194c8ac54eb733b80c645236d9b794"
+    }
+  },
   "tables": {
-    "fact_orders": 99441,
+    "build_metadata": 1,
+    "dim_customers": 96096,
+    "dim_date": 791,
+    "dim_geography": 19015,
+    "dim_products": 32951,
+    "dim_sellers": 3095,
     "fact_order_items": 112650,
+    "fact_orders": 99441,
     "fact_payments": 103886,
-    "mart_orders": 99441,
-    "mart_sales_lines": 112650,
+    "fact_reviews": 98673,
+    "mart_cohorts": 278,
+    "mart_customer_orders": 98206,
     "mart_customers": 94990,
-    "mart_cohorts": 219
+    "mart_orders": 99441,
+    "mart_sales_lines": 112650
   }
 }

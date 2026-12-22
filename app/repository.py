@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, timedelta
+from functools import cached_property
 from pathlib import Path
 from typing import Iterable
 
@@ -244,69 +245,77 @@ class AnalyticsRepository:
         )
         return category.sort_values("priority", ascending=False).head(8)
 
+    @cached_property
+    def analysis_end(self) -> date:
+        # One immutable dataset per app instance; no cache shared across different snapshots.
+        with self._connect() as connection:
+            return connection.execute("select analysis_end_date from build_metadata").fetchone()[0]
+
+    def _history(self, entity: str, as_of: date) -> tuple[str, list]:
+        # Names are code-owned; only cutoff values are supplied by the user.
+        published, historical = {
+            "customers": ("mart_customers", "customers_at"),
+            "cohorts": ("mart_cohorts", "cohorts_at"),
+        }[entity]
+        if as_of >= self.analysis_end:
+            return published, []
+        return f"{historical}(?::date)", [as_of]
+
     def cohort_matrix(self, as_of: date, cohorts: int = 12, months: int = 6) -> pd.DataFrame:
+        relation, params = self._history("cohorts", as_of)
         with self._connect() as connection:
             return connection.execute(
-                """
-                select cohort_month, month_number, retention_rate
-                from mart_cohorts
-                where cohort_month <= date_trunc('month', ?::date)
-                  and month_number between 0 and ?
+                f"""
+                select cohort_month, month_number, active_customers, cohort_customers, retention_rate
+                from {relation}
+                where month_number between 0 and ?
                 qualify dense_rank() over(order by cohort_month desc) <= ?
                 order by cohort_month, month_number
                 """,
-                [as_of, months, cohorts],
+                [*params, months, cohorts],
             ).fetchdf()
 
     def rfm_segments(self, state: FilterState) -> pd.DataFrame:
+        relation, params = self._history("customers", state.as_of)
         with self._connect() as connection:
             return connection.execute(
-                """
+                f"""
                 select rfm_segment as dimension, count(*) as customers, sum(lifetime_revenue) as revenue
-                from mart_customers
-                where last_purchase_date <= ?
+                from {relation}
                 group by rfm_segment
-                order by customers desc
-                """,
-                [state.as_of],
+                order by customers desc, dimension
+                """, params,
             ).fetchdf()
 
-    def customer_table(self, state: FilterState, search: str = "", limit: int = 100) -> pd.DataFrame:
+    def customer_table(self, state: FilterState, search: str = "", limit: int = 100,
+                       segments: tuple[str, ...] = ()) -> pd.DataFrame:
+        relation, params = self._history("customers", state.as_of)
         search = search.strip().lower()
+        params.extend([search, search])
+        segment_filter = self._in_filter("rfm_segment", segments, params)
         with self._connect() as connection:
             return connection.execute(
-                """
+                f"""
                 select
-                    customer_key,
-                    customer_state,
-                    customer_city,
-                    rfm_segment,
-                    lifetime_orders,
-                    round(lifetime_revenue, 2) as lifetime_revenue,
-                    recency_days,
-                    days_to_second_purchase,
+                    customer_key, customer_state, customer_city, rfm_segment, lifetime_orders,
+                    round(lifetime_revenue, 2) as lifetime_revenue, recency_days, days_to_second_purchase,
                     round(average_review, 2) as average_review
-                from mart_customers
-                where last_purchase_date <= ?
-                  and (? = '' or lower(customer_key) like '%' || ? || '%')
-                order by lifetime_revenue desc
+                from {relation}
+                where (? = '' or contains(lower(customer_key), ?)) {segment_filter}
+                order by lifetime_revenue desc, customer_key
                 limit ?
-                """,
-                [state.as_of, search, search, limit],
+                """, [*params, limit],
             ).fetchdf()
 
-    def customer_orders(self, customer_key: str) -> pd.DataFrame:
-        if not customer_key:
-            return pd.DataFrame()
+    def customer_orders(self, customer_key: str, as_of: date) -> pd.DataFrame:
         with self._connect() as connection:
             return connection.execute(
                 """
                 select purchase_date, order_id, item_revenue, freight_value, review_score, is_on_time
                 from mart_customer_orders
-                where customer_key = ?
-                order by purchase_date desc
-                """,
-                [customer_key],
+                where customer_key = ? and purchase_date <= ?
+                order by purchase_date desc, order_id
+                """, [customer_key, as_of],
             ).fetchdf()
 
     def table_counts(self) -> pd.DataFrame:
