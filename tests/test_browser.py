@@ -37,7 +37,7 @@ def local_url():
         thread.join(timeout=5)
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture
 def chrome():
     from pipeline.browser_support import headless_chrome
 
@@ -76,14 +76,25 @@ def test_navigation_and_global_window_filter(chrome, local_url):
     def click(locator):
         wait.until(ec.element_to_be_clickable(locator)).click()
 
+    def assert_assets_are_local():
+        # Exercise the actually loaded charts/fonts/icons, not just homepage HTML.
+        # Every ordinary web resource included by this offline-capable app is local.
+        foreign = chrome.execute_script('''
+            return performance.getEntriesByType('resource')
+                .map(r => r.name).filter(url =>
+                    /^https?:/.test(url) && new URL(url).origin !== location.origin);
+        ''')
+        assert not foreign, foreign
+
     chrome.get(local_url + "?page=command&lang=pt")
     text_is(title, "Command Center")
     text_is(revenue, _expected_revenue(30, "pt"))
+    assert_assets_are_local()
 
-    click((By.CSS_SELECTOR, "#window input[value='1']"))
+    click((By.CSS_SELECTOR, "#window label:has(input[value='1'])"))
     text_is(revenue, _expected_revenue(1, "pt"))
 
-    click((By.CSS_SELECTOR, "#window input[value='7']"))
+    click((By.CSS_SELECTOR, "#window label:has(input[value='7'])"))
     text_is(revenue, _expected_revenue(7, "pt"))
 
     click((By.ID, "reset-filters"))
@@ -100,6 +111,7 @@ def test_navigation_and_global_window_filter(chrome, local_url):
         click((By.ID, f"nav-{key}"))
         text_is(title, heading)
         wait.until(ec.visibility_of_element_located((By.CSS_SELECTOR, content)))
+        assert_assets_are_local()
 
     chrome.get(local_url + "?page=retention&lang=pt")
     text_is(title, "Retenção e recompra")
@@ -118,8 +130,15 @@ def test_mobile_keyboard_drill_and_language_preference(chrome, local_url):
             chrome.execute_cdp_cmd("Emulation.setDeviceMetricsOverride", {
                 "width": width, "height": 800, "deviceScaleFactor": 1, "mobile": False,
             })
-            chrome.get(local_url + "?page=revenue&lang=pt")
+            if width == 320:
+                chrome.get(local_url + "?page=revenue&lang=pt")
+            # Resize the existing document, as when rotating a tablet. A fresh GET
+            # at each width would miss charts that fail to resize after initial draw.
             wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "#category-chart .barlayer .point path"))
+            wait.until(lambda d: d.execute_script("""
+                const grid = document.querySelector('#category-chart .js-plotly-plot');
+                return grid && Math.abs(grid.getBoundingClientRect().width - grid._fullLayout.width) < 2;
+            """))
             assert chrome.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
             assert chrome.find_element(By.CSS_SELECTOR, ".kpi-value").rect["y"] < 550
         chrome.find_element(By.ID, "language-en").send_keys(Keys.ENTER)

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" width="180" alt="Mercora Commerce Intelligence">
+  <img src="assets/logo.svg" width="54" alt="Mercora Commerce Intelligence">
 </p>
 
 <h1 align="center">Mercora Commerce Intelligence</h1>
@@ -9,16 +9,24 @@
 </p>
 
 <p align="center">
-  <a href="https://ba9ba428-78e2-4e6e-ac79-8a6dfe44fc99.plotly.app/?lang=pt"><strong>Abrir aplicação pública</strong></a>
+  <a href="https://ba9ba428-78e2-4e6e-ac79-8a6dfe44fc99.plotly.app/?lang=pt"><strong>Versão pública anterior</strong></a>
   · <a href="README.md">English</a>
   · <a href="docs/DEMO_GUIDE.md">Roteiro de 90 segundos</a>
 </p>
 
 ![Command Center da Mercora](docs/images/pt/command.png)
 
+## O que mudou nesta revisão
+
+A primeira tela mostra **o que mudou nas vendas**, não apenas seis números. Em 31/08/2018, na janela de 30 dias, a receita de itens ficou R$ 74.400 abaixo da janela anterior. Abra **Comparar períodos** para conferir os dois intervalos e baixar o CSV com os filtros usados. A decomposição por volume e ticket é aritmética; não atribui intenção a compradores.
+
+As cinco telas adaptam componentes reais do [Tabler 1.8.5](docs/TABLER_PROVENANCE.md). De Receita, abra uma categoria até chegar aos produtos. Em Retenção, leia as contagens por coorte sem passar o mouse; abra um cliente da fila e retorne sem perder a data. Em Clientes, selecione um dos resultados para ver seus pedidos. Em Data Trust, confira o denominador e a origem da métrica antes de interpretar um zero.
+
+**Estado desta edição:** as capturas abaixo são desta revisão local; o link público continua apontando à versão publicada anteriormente. Para a interação completa, execute a aplicação localmente.
+
 ## O desafio de negócio
 
-Líderes de comércio precisam descobrir **o que mudou, quem causou o desvio e onde agir**. Isso é difícil nos arquivos operacionais porque receita, pagamentos, entregas, avaliações e clientes possuem granularidades diferentes.
+Líderes de comércio precisam descobrir **o que mudou, quais parcelas explicam a diferença numérica e o que investigar**. Isso é difícil nos arquivos operacionais porque receita, pagamentos, entregas, avaliações e clientes possuem granularidades diferentes.
 
 A Mercora transforma a base anonimizada da Olist em um produto diário que responde:
 

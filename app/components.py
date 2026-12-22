@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from dash import dash_table, dcc, html
 
+from .tabler_ui import stat_card
+
 
 ICON_MAP = {"receita": "revenue.svg", "revenue": "revenue.svg", "pedidos": "orders.svg", "orders": "orders.svg", "clientes": "customers.svg", "customers": "customers.svg", "ticket": "ticket.svg", "recorrentes": "repeat.svg", "recorrente": "repeat.svg", "repeat": "repeat.svg", "entrega": "delivery.svg", "delivery": "delivery.svg", "cancel": "alert.svg", "avalia": "star.svg", "rating": "star.svg"}
 
@@ -28,6 +30,7 @@ def format_percent(value: float, lang: str = "pt") -> str:
 
 
 def kpi_card(title: str, value: str, delta: float | None, inverse: bool = False, subtitle: str | None = None, lang: str = "pt"):
+    standalone = subtitle is not None and delta is None
     subtitle = subtitle or ("vs. previous window" if lang == "en" else "vs. janela anterior")
     if delta is None:
         direction, delta_class = "•", "neutral"
@@ -39,7 +42,8 @@ def kpi_card(title: str, value: str, delta: float | None, inverse: bool = False,
         delta_text = f"{direction} {abs(delta):.1%}"
         if lang != "en":
             delta_text = delta_text.replace(".", ",")
-    return html.Div([html.Div([html.Img(src=_metric_icon(title), className="kpi-icon", alt=""), html.Div(title, className="kpi-label")], className="kpi-heading"), html.Div(value, className="kpi-value"), html.Div([html.Span(delta_text, className=f"delta {delta_class}"), html.Span(subtitle)], className="kpi-context")], className="kpi-card")
+    trend = None if standalone else html.Span(delta_text, className=f"delta {delta_class}")
+    return stat_card(title, value, trend, subtitle, icon_src=_metric_icon(title))
 
 
 def drill_toolbar(level: str = "category", enabled: bool = True, lang: str = "pt"):
@@ -52,14 +56,14 @@ def drill_toolbar(level: str = "category", enabled: bool = True, lang: str = "pt
 
 
 def panel(title: str, content, subtitle: str | None = None, class_name: str = "", actions=None, footer=None):
-    heading = [html.H3(title)]
+    heading = [html.H3(title, className="card-title")]
     if subtitle:
         heading.append(html.P(subtitle))
     content_class = getattr(content, "className", "") or ""
     panel_class = "chart-panel" if "chart" in content_class.split() else ""
     return html.Section(
-        [html.Div([html.Div(heading, className="panel-heading-copy"), actions], className="panel-heading"), content, footer],
-        className=f"panel {panel_class} {class_name}".strip(),
+        [html.Div([html.Div(heading, className="panel-heading-copy"), actions], className="panel-heading card-header"), content, footer],
+        className=f"panel card {panel_class} {class_name}".strip(),
     )
 
 
@@ -68,8 +72,25 @@ def graph(graph_id: str, figure):
 
 
 def data_table(table_id: str, frame, columns: list[dict], page_size: int = 10, filterable: bool = True):
-    return dash_table.DataTable(id=table_id, data=frame.to_dict("records"), columns=columns, page_size=page_size, sort_action="native", filter_action="native" if filterable else "none", style_as_list_view=True, style_table={"overflowX": "auto"}, style_header={"fontWeight": 700, "backgroundColor": "#f7f9fc", "color": "#12346b", "borderBottom": "1px solid #e2e7ef"}, style_cell={"padding": "7px 10px", "fontFamily": "Segoe UI, Inter, sans-serif", "fontSize": 10, "textAlign": "left", "border": "none", "borderBottom": "1px solid #edf0f5", "color": "#344054"}, style_data_conditional=[{"if": {"row_index": "odd"}, "backgroundColor": "#fbfcfe"}])
+    return dash_table.DataTable(id=table_id, data=frame.to_dict("records"), columns=columns, page_size=page_size, sort_action="native", filter_action="native" if filterable else "none", style_as_list_view=True, style_table={"overflowX": "auto"}, style_header={"fontWeight": 700, "backgroundColor": "#f2f5f1", "color": "#243f36", "borderBottom": "1px solid #e2e7ef"}, style_cell={"padding": "7px 10px", "fontFamily": "system-ui, sans-serif", "fontSize": 12, "textAlign": "left", "border": "none", "borderBottom": "1px solid #edf0f5", "color": "#32473f"}, style_data_conditional=[{"if": {"row_index": "odd"}, "backgroundColor": "#f9fbf8"}])
 
 
-def page_intro(eyebrow: str, title: str, subtitle: str):
-    return html.Div([html.Span(eyebrow, className="eyebrow"), html.H2(title), html.P(subtitle)], className="page-intro")
+def cohort_readout(frame, lang):
+    """The same observed numerators as the heatmap, accessible without hover."""
+    if frame.empty:
+        return None
+    en = lang == "en"
+    ages = sorted(frame["month_number"].unique())
+    pivot = {(row.cohort_month, row.month_number): row for row in frame.itertuples()}
+    months = sorted(frame["cohort_month"].unique(), reverse=True)
+    def cell(month, age):
+        sample = pivot.get((month, age))
+        if sample is None:
+            return "—"
+        return f"{format_number(sample.active_customers, lang)} / {format_number(sample.cohort_customers, lang)}"
+    caption = "Active customers / cohort size. A dash is an unobserved month." if en else "Clientes ativos / tamanho da coorte. Um traço indica um mês não observado."
+    return html.Details([html.Summary("Read cohort counts" if en else "Ver contagens das coortes"), html.Div([
+        html.Table([html.Caption(caption), html.Thead(html.Tr([html.Th("Cohort" if en else "Coorte", scope="col")] +
+        [html.Th(f"M{age}", scope="col") for age in ages])), html.Tbody([
+        html.Tr([html.Th(month.strftime("%Y-%m"), scope="row")] + [html.Td(cell(month, age)) for age in ages]) for month in months])])
+    ], className="matrix-scroll", role="region", tabIndex=0, **{"aria-label":caption})], className="cohort-readout")

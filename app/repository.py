@@ -120,6 +120,8 @@ class AnalyticsRepository:
             coalesce(sum(o.revenue), 0) as revenue,
             count(*) as orders,
             count(distinct o.customer_key) as active_customers,
+            count(o.is_on_time) as delivery_evaluable,
+            count(o.review_score) as reviews_evaluable,
             coalesce(sum(o.revenue) / nullif(count(*), 0), 0) as average_ticket,
             coalesce(
                 count(distinct case when c.first_purchase_date < ? then o.customer_key end)::double

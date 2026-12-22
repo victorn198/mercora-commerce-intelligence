@@ -16,13 +16,15 @@ from .components import (
     graph,
     drill_toolbar,
     kpi_card,
-    page_intro,
+    cohort_readout,
     panel,
 )
+from .decision_briefs import command_brief, revenue_brief, retention_brief, customer_brief, customer_readout, trust_brief
 from .figures import cohort_heatmap, horizontal_bar, payment_donut, segment_bar, trend_figure
 from .i18n import add_english_terms, dropdown_labels, options as localized_options, translate
 from .metric_definitions import METRICS
 from .repository import AnalyticsRepository, FilterState
+from .workspace_tools import case_route, period_comparison, selectable_cases, selected_customer
 
 
 NAV_KEYS = ("command", "revenue", "retention", "customers", "trust")
@@ -89,6 +91,31 @@ def _state(as_of, window, categories, customer_states, seller_states, payments, 
     )
 
 
+_DENOMINATORS = {
+    "average_ticket": ("orders", "Sem pedidos neste período", "No orders in this period"),
+    "cancellation_rate": ("orders", "Sem pedidos neste período", "No orders in this period"),
+    "repeat_share": ("active_customers", "Sem clientes ativos neste período", "No active customers in this period"),
+    "on_time_rate": ("delivery_evaluable", "Sem entregas com datas avaliáveis", "No deliveries with evaluable dates"),
+    "review_score": ("reviews_evaluable", "Sem pedidos avaliados", "No reviewed orders"),
+}
+
+
+def _measure_card(label, key, formatter, current, previous, lang, inverse=False):
+    rule = _DENOMINATORS.get(key)
+    label = translate(label, lang)
+    if rule and not current[rule[0]]:
+        return kpi_card(label, "—", None, subtitle=rule[2] if lang == "en" else rule[1], lang=lang)
+    value = formatter(current[key], lang)
+    if rule and not previous[rule[0]]:
+        return kpi_card(label, value, None,
+                        subtitle="No basis in previous window" if lang == "en" else "Sem base na janela anterior", lang=lang)
+    return kpi_card(label, value, _delta(current[key], previous[key]), inverse=inverse, lang=lang)
+
+
+def _score(value, lang):
+    return f"{value:.2f}" if lang == "en" else f"{value:.2f}".replace(".", ",")
+
+
 def _cards(current: dict, previous: dict, lang: str = "pt"):
     specs = [
         ("Receita", "revenue", format_currency, False),
@@ -100,7 +127,7 @@ def _cards(current: dict, previous: dict, lang: str = "pt"):
     ]
     return html.Div(
         [
-            kpi_card(translate(label, lang), formatter(float(current[key]), lang), _delta(current[key], previous[key]), inverse, lang=lang)
+            _measure_card(label, key, formatter, current, previous, lang, inverse)
             for label, key, formatter, inverse in specs
         ],
         className="kpi-grid",
@@ -156,8 +183,9 @@ def _command_page(repository: AnalyticsRepository, state: FilterState, drill_sta
     actions.columns = ["Categoria", "Receita", "Pedidos", "No prazo", "Avaliação", "Sinal"]
     return html.Div(
         [
-            page_intro("Visão diária", "Command Center", "Detecte desvios, identifique os responsáveis e priorize a próxima ação."),
+            command_brief(state, current, previous, lang),
             _cards(current, previous, lang),
+            period_comparison(state, current, previous, lang),
             html.Div(
                 [
                     panel("Ritmo de receita", graph("trend-chart", trend_figure(trend, lang)), "Evolução dentro da janela selecionada", "span-8"),
@@ -198,15 +226,16 @@ def _revenue_page(repository: AnalyticsRepository, state: FilterState, drill_sta
         [
             kpi_card("Receita", format_currency(current["revenue"], lang), _delta(current["revenue"], previous["revenue"]), lang=lang),
             kpi_card("Pedidos", format_number(current["orders"], lang), _delta(current["orders"], previous["orders"]), lang=lang),
-            kpi_card("Ticket médio", format_currency(current["average_ticket"], lang), _delta(current["average_ticket"], previous["average_ticket"]), lang=lang),
-            kpi_card("Cancelamentos", format_percent(current["cancellation_rate"], lang), _delta(current["cancellation_rate"], previous["cancellation_rate"]), inverse=True, lang=lang),
+            _measure_card("Ticket médio", "average_ticket", format_currency, current, previous, lang),
+            _measure_card("Cancelamentos", "cancellation_rate", format_percent, current, previous, lang, inverse=True),
         ],
         className="kpi-grid four",
     )
     return html.Div(
         [
-            page_intro("Diagnóstico comercial", "Revenue Explorer", "Atravesse tempo, categoria, geografia, vendedor e pagamento sem perder o recorte."),
+            revenue_brief(state, current, category_summary, lang),
             cards,
+            period_comparison(state, current, previous, lang),
             html.Div(
                 [
                     panel("Receita diária", graph("trend-chart", trend_figure(trend, lang)), class_name="span-8"),
@@ -220,7 +249,7 @@ def _revenue_page(repository: AnalyticsRepository, state: FilterState, drill_sta
                         footer=_category_picker(categories, category_level, lang),
                     ),
                     panel("Estados dos clientes", graph("state-chart", horizontal_bar(states, lang=lang)), "Clique para filtrar", "span-4"),
-                    panel("Estados dos vendedores", graph("seller-chart", horizontal_bar(sellers, color="#12315f", lang=lang)), class_name="span-4"),
+                    panel("Estados dos vendedores", graph("seller-chart", horizontal_bar(sellers, color="#4c607b", lang=lang)), class_name="span-4"),
                     panel("Comparativo por categoria", data_table("revenue-detail", detail, [{"name": c, "id": c} for c in detail.columns], 12), class_name="span-12"),
                 ],
                 className="content-grid",
@@ -245,9 +274,9 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
             kpi_card("Clientes ativos", format_number(current["active_customers"], lang), _delta(current["active_customers"], previous["active_customers"]), lang=lang),
             kpi_card("Novos na janela", format_number(new_customers, lang), _delta(new_customers, previous_new), lang=lang),
             kpi_card("Recorrentes", format_number(recurring, lang), _delta(recurring, previous_recurring), lang=lang),
-            kpi_card("Participação recorrente", format_percent(current["repeat_share"], lang), _delta(current["repeat_share"], previous["repeat_share"]), lang=lang),
-            kpi_card("Entrega no prazo", format_percent(current["on_time_rate"], lang), _delta(current["on_time_rate"], previous["on_time_rate"]), lang=lang),
-            kpi_card("Avaliação média", f"{current['review_score']:.2f}", _delta(current["review_score"], previous["review_score"]), lang=lang),
+            _measure_card("Participação recorrente", "repeat_share", format_percent, current, previous, lang),
+            _measure_card("Entrega no prazo", "on_time_rate", format_percent, current, previous, lang),
+            _measure_card("Avaliação média", "review_score", _score, current, previous, lang),
         ],
         className="kpi-grid",
     )
@@ -263,14 +292,21 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
     )
     return html.Div(
         [
-            page_intro("Comportamento do cliente", "Retenção e recompra", "Separe aquisição de recorrência e conecte fidelidade à experiência de entrega."),
+            retention_brief(state, current, cohorts, lang),
             cards,
             html.P(history_scope, className="scope-note"),
             html.Div(
                 [
-                    panel("Retenção por coorte", graph("cohort-chart", cohort_heatmap(cohorts, lang)), cohort_legend, "span-8"),
+                    panel("Retenção por coorte", graph("cohort-chart", cohort_heatmap(cohorts, lang)), cohort_legend, "span-8", footer=cohort_readout(cohorts, lang)),
                     panel("Segmentos RFM", graph("segment-chart", segment_bar(segments, lang)), class_name="span-4"),
-                    panel("Clientes para recuperação", data_table("risk-table", at_risk, [{"name": c, "id": c} for c in at_risk.columns], 12), "Recência e valor histórico orientam a prioridade", "span-12"),
+                    panel("Clientes para recuperação",
+                          selectable_cases(data_table("risk-table", at_risk,
+                              [{"name": c, "id": c} for c in at_risk.columns], 12)),
+                          ("Select a customer to inspect their orders at this date." if lang == "en" else
+                           "Selecione um cliente para investigar os pedidos até a data do recorte."),
+                          "span-12",
+                          footer=html.Button("Open selected customer" if lang == "en" else "Abrir cliente selecionado",
+                              id="open-risk-case", n_clicks=0, disabled=True, className="btn workspace-case-button")),
                 ],
                 className="content-grid",
             ),
@@ -278,13 +314,15 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
     )
 
 
-def _customer_page(repository: AnalyticsRepository, state: FilterState, lang: str = "pt"):
+def _customer_page(repository: AnalyticsRepository, state: FilterState, lang: str = "pt", case=None):
     return html.Div(
         [
-            page_intro("Investigação individual", "Customer Explorer", "Pesquise o identificador anonimizado e confira comportamento, valor e experiência."),
+            customer_brief(state, lang),
+            html.Button("Back to retention" if lang == "en" else "Voltar à retenção",
+                        id="return-to-retention", n_clicks=0, className="btn workspace-case-button") if case else None,
             html.Div(
                 [
-                    dcc.Input(id="customer-search", type="search", placeholder="Digite parte do identificador do cliente", debounce=True, className="search-input"),
+                    dcc.Input(id="customer-search", type="search", value=case or "", placeholder="Digite parte do identificador do cliente", debounce=True, className="search-input"),
                     html.Span(
                         "Customer history through the operating date, independent of the window and dimension filters. Search by anonymous ID."
                         if lang == "en" else
@@ -330,7 +368,7 @@ def _trust_page(repository: AnalyticsRepository, quality_path: Path, lang: str =
     counts_display.columns = ["Tabela", "Registros"]
     return html.Div(
         [
-            page_intro("Governança visível", "Data Trust", "Veja a origem, os testes e a definição das métricas antes de confiar na análise."),
+            trust_brief(quality, metadata, lang),
             html.Div(
                 [
                     kpi_card("Testes aprovados", format_number(sum(quality.get("checks", {}).values()), lang), None, subtitle="validações determinísticas", lang=lang),
@@ -416,8 +454,8 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         return (
             "language-button active" if not en else "language-button", "language-button active" if en else "language-button",
             "false" if en else "true", "true" if en else "false",
-            "Command Center", "Revenue" if en else "Receita", "Retention" if en else "Retenção", "Customers" if en else "Clientes", "Data Trust",
-            "Historical data" if en else "Base histórica", "Period" if en else "Período", f"through {max_date.strftime('%m/%d/%Y')}" if en else f"até {max_date.strftime('%d/%m/%Y')}", "Source" if en else "Fonte", "Olist · historical data" if en else "Olist · dados históricos",
+            "Overview" if en else "Visão geral", "Revenue" if en else "Receita", "Retention" if en else "Retenção", "Customers" if en else "Clientes", "Data Trust",
+            "Historical data" if en else "Base histórica", "Data through" if en else "Última data da base", max_date.strftime("%m/%d/%Y" if en else "%d/%m/%Y"), "Source" if en else "Fonte", "Olist · historical data" if en else "Olist · dados históricos",
             "Operating date" if en else "Data operacional", "Operating date" if en else "Data operacional", "MM/DD/YYYY" if en else "DD/MM/YYYY", "Window" if en else "Janela", [{"label": "Day" if en else "Dia", "value": 1}, {"label": "7 days" if en else "7 dias", "value": 7}, {"label": "30 days" if en else "30 dias", "value": 30}],
             "Category" if en else "Categoria", "Customer state" if en else "Estado cliente", "Seller state" if en else "Estado vendedor", "Payment" if en else "Pagamento", "Status", "Reset" if en else "Limpar", "Reset filters" if en else "Limpar filtros", "Source: Olist Brazilian E-Commerce Public Dataset" if en else "Fonte: Olist Brazilian E-Commerce Public Dataset",
             localized_options(filter_options["categories"], lang), localized_options(filter_options["customer_states"], lang), localized_options(filter_options["seller_states"], lang), localized_options(filter_options["payment_types"], lang), localized_options(filter_options["statuses"], lang),
@@ -429,13 +467,30 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         Output("page-store", "data"),
         Input("url", "search"),
         *[Input(f"nav-{key}", "n_clicks") for key in NAV_KEYS],
+        Input("open-risk-case", "n_clicks", allow_optional=True),
+        Input("return-to-retention", "n_clicks", allow_optional=True),
+        State("risk-table", "selected_row_ids", allow_optional=True),
+        State("risk-table", "derived_virtual_row_ids", allow_optional=True),
     )
-    def navigate(search, *_):
+    def navigate(search, *args):
         trigger = ctx.triggered_id
-        if trigger == "url":
+        open_click, back_click, selected_ids, visible_ids = args[-4:]
+        if trigger == "open-risk-case":
+            return (case_route(selected_ids, visible_ids) or no_update) if open_click else no_update
+        if trigger == "return-to-retention":
+            return "retention" if back_click else no_update
+        if not trigger or trigger == "url":
             requested = parse_qs((search or "").lstrip("?")).get("page", ["command"])[0]
             return requested if requested in NAV_KEYS else "command"
-        return trigger.removeprefix("nav-") if trigger else "command"
+        return trigger.removeprefix("nav-") if trigger.startswith("nav-") else no_update
+
+    @dash_app.callback(
+        Output("open-risk-case", "disabled"),
+        Input("risk-table", "selected_row_ids"),
+        Input("risk-table", "derived_virtual_row_ids"),
+    )
+    def open_risk_enabled(selected_ids, visible_ids):
+        return case_route(selected_ids, visible_ids) is None
 
     @dash_app.callback(
         *[Output(f"nav-{key}", "className") for key in NAV_KEYS],
@@ -443,7 +498,8 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         Input("page-store", "data"),
     )
     def style_navigation(page):
-        return (*("nav-button active" if key == page else "nav-button" for key in NAV_KEYS),
+        page = page.get("page") if isinstance(page, dict) else page
+        return (*("nav-button nav-link active" if key == page else "nav-button nav-link" for key in NAV_KEYS),
                 *("page" if key == page else "false" for key in NAV_KEYS))
 
     @dash_app.callback(
@@ -503,6 +559,7 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         Output("filter-context", "style"),
         Output("workspace-title", "children"),
         Output("workspace-subtitle", "children"),
+        Output("app-shell", "data-workspace"),
         *[
             Input("page-store", "data"),
             Input("as-of", "date"),
@@ -517,19 +574,21 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         ],
     )
     def render_page(page, as_of, window, categories, customer_states, seller_states, payments, statuses, drill_state, lang):
+        case = page.get("case") if isinstance(page, dict) else None
+        page = page.get("page") if isinstance(page, dict) else page
         state = _state(as_of, window, categories, customer_states, seller_states, payments, statuses)
         builders = {
             "command": lambda: _command_page(repository, state, drill_state, lang),
             "revenue": lambda: _revenue_page(repository, state, drill_state, lang),
             "retention": lambda: _retention_page(repository, state, lang),
-            "customers": lambda: _customer_page(repository, state, lang),
+            "customers": lambda: _customer_page(repository, state, lang, case),
             "trust": lambda: _trust_page(repository, quality_path, lang),
         }
         if lang == "en":
-            labels = [f"Window: {state.window_days} day(s)", f"Through: {state.as_of.strftime('%m/%d/%Y')}"]
+            labels = []
             filter_names = ("Category", "Customer", "Seller", "Payment", "Status")
         else:
-            labels = [f"Janela: {state.window_days} dia(s)", f"Até: {state.as_of.strftime('%d/%m/%Y')}"]
+            labels = []
             filter_names = ("Categoria", "Cliente", "Vendedor", "Pagamento", "Status")
         for name, values in zip(filter_names, (categories, customer_states, seller_states, payments, statuses)):
             if values:
@@ -537,15 +596,14 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         chips = [html.Span(label, className="filter-chip") for label in labels]
         title, subtitle = PAGE_META.get(page, PAGE_META["command"])
         page_component = _localize(builders.get(page, builders["command"])(), lang)
-        return page_component, chips, {"display": "flex"}, translate(title, lang), translate(subtitle, lang)
+        visible = bool(chips) and page not in {"customers", "trust"}
+        return page_component, chips if visible else [], {"display": "flex" if visible else "none"}, translate(title, lang), translate(subtitle, lang), page
 
     @dash_app.callback(
         Output("customer-results", "children"),
-        Output("customer-detail", "children"),
         Input("customer-search", "value"),
         Input("language-store", "data"),
         Input("as-of", "date"),
-        prevent_initial_call=False,
     )
     def customer_lookup(search, lang, as_of):
         normalized_as_of = date.fromisoformat(as_of.split("T", 1)[0]) if isinstance(as_of, str) else as_of
@@ -553,11 +611,33 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
         customers = repository.customer_table(state, search or "", 50)
         display = _table_frame(customers, currency=("lifetime_revenue",), lang=lang)
         display.columns = ["Cliente", "UF", "Cidade", "Segmento", "Pedidos", "Receita", "Recência", "Dias até 2ª", "Avaliação"]
-        table = panel("Clientes encontrados", data_table("customer-table", display, [{"name": c, "id": c} for c in display.columns], 12), f"{len(display)} registros exibidos")
-        if customers.empty:
-            return _localize(table, lang), _localize(panel("Detalhe", html.P("Nenhum cliente encontrado.", className="empty-copy")), lang)
-        selected = customers.iloc[0]
-        orders = repository.customer_orders(selected["customer_key"], state.as_of)
+        table = data_table("customer-table", display, [{"name": c, "id": c} for c in display.columns], 12)
+        # Row indices are unstable after native sorting/filtering/paging. The key is a
+        # public anonymous ID, not a source customer identifier or a displayed row index.
+        selectable_cases(table, select_first=True)
+        hint = (f"{len(display)} results. Select a row to open its order history." if lang == "en" else
+                f"{len(display)} resultados. Selecione uma linha para abrir os pedidos desse cliente.")
+        return _localize(panel("Clientes encontrados", table, hint), lang)
+
+    @dash_app.callback(
+        Output("customer-detail", "children"),
+        Input("customer-table", "selected_row_ids"),
+        Input("customer-table", "derived_virtual_row_ids"),
+        Input("customer-table", "data"),
+        State("language-store", "data"),
+        State("as-of", "date"),
+    )
+    def show_customer(selected_ids, visible_ids, rows, lang, as_of):
+        selected = selected_customer(selected_ids, rows, visible_ids)
+        if selected is None:
+            if not rows or visible_ids == []:
+                hint = "No customers found." if lang == "en" else "Nenhum cliente encontrado."
+            else:
+                hint = ("Select a customer in the results to see their orders." if lang == "en" else
+                        "Selecione um cliente nos resultados para ver os pedidos.")
+            return _localize(panel("Detalhe", html.P(hint, className="empty-copy")), lang)
+        normalized_as_of = date.fromisoformat(as_of.split("T", 1)[0]) if isinstance(as_of, str) else as_of
+        orders = repository.customer_orders(selected["id"], normalized_as_of)
         order_display = _table_frame(orders, currency=("item_revenue", "freight_value"), lang=lang)
         if not order_display.empty:
             order_display["purchase_date"] = pd.to_datetime(order_display["purchase_date"]).dt.strftime("%Y-%m-%d")
@@ -565,19 +645,20 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: 
             order_display["is_on_time"] = order_display["is_on_time"].map({True: "Sim", False: "Não"}).fillna("—")
         order_display.columns = ["Data", "Pedido", "Receita", "Frete", "Avaliação", "No prazo"]
         detail = panel(
-            f"Cliente {selected['customer_key']}",
+            f"Cliente {selected['id']}",
             html.Div(
                 [
-                    html.Div([html.Span("Segmento"), html.Strong(selected["rfm_segment"])], className="detail-row"),
-                    html.Div([html.Span("Receita histórica"), html.Strong(format_currency(selected["lifetime_revenue"], lang))], className="detail-row"),
-                    html.Div([html.Span("Pedidos"), html.Strong(format_number(selected["lifetime_orders"], lang))], className="detail-row"),
-                    html.Div([html.Span("Recência"), html.Strong(f"{selected['recency_days']} dias")], className="detail-row"),
+                    customer_readout(orders, lang),
+                    html.Div([html.Span("Segmento"), html.Strong(selected["Segmento"])], className="detail-row"),
+                    html.Div([html.Span("Receita histórica"), html.Strong(selected["Receita"])], className="detail-row"),
+                    html.Div([html.Span("Pedidos"), html.Strong(format_number(selected["Pedidos"], lang))], className="detail-row"),
+                    html.Div([html.Span("Recência"), html.Strong(f"{selected['Recência']} dias")], className="detail-row"),
                     html.H4("Histórico de pedidos"),
                     data_table("customer-orders", order_display, [{"name": c, "id": c} for c in order_display.columns], 6),
                 ]
             ),
         )
-        return _localize(table, lang), _localize(detail, lang)
+        return _localize(detail, lang)
 
     @dash_app.callback(Output("metric-definition", "children"), Input("metric-select", "value"), Input("language-store", "data"))
     def metric_definition(metric_key, lang):

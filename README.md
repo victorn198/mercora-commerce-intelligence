@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" width="180" alt="Mercora Commerce Intelligence">
+  <img src="assets/logo.svg" width="54" alt="Mercora Commerce Intelligence">
 </p>
 
 <h1 align="center">Mercora Commerce Intelligence</h1>
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://ba9ba428-78e2-4e6e-ac79-8a6dfe44fc99.plotly.app/"><strong>Open live application</strong></a>
+  <a href="https://ba9ba428-78e2-4e6e-ac79-8a6dfe44fc99.plotly.app/"><strong>Previous public release</strong></a>
   · <a href="README.pt.md">Português</a>
   · <a href="docs/DEMO_GUIDE.md">90-second demo guide</a>
 </p>
@@ -23,9 +23,17 @@
 
 ![Mercora Command Center](docs/images/en/command.png)
 
+## What changed in this review
+
+Start with **what changed in sales**, not a wall of KPIs. For the 30 days ending August 31, 2018, item revenue was R$74,400 below the preceding window. Expand **Compare periods** to inspect both date ranges and download their numbers with the active filters. Volume and average order value explain an arithmetic difference, not why people bought.
+
+All five screens adapt real components from [Tabler 1.8.5](docs/TABLER_PROVENANCE.md). Drill from a revenue category into its products. In Retention, read cohort counts without hovering, open a queued customer's case, then return without losing the date. Select any result in Customers to inspect its orders. In Data Trust, check a metric's denominator and source before interpreting a zero.
+
+**Review status:** screenshots below show this local revision. The public link still leads to the previous deployment. Run this checkout locally for the interactive version.
+
 ## The business challenge
 
-Commerce leaders need to know **what changed, who or what caused it, and where to act next**. Raw order files make that difficult because revenue, payments, delivery events, reviews, and customers exist at different grains.
+Commerce leaders need to know **what changed, which components explain the numerical difference, and what to investigate next**. Raw order files make that difficult because revenue, payments, delivery events, reviews, and customers exist at different grains.
 
 Mercora turns the anonymized Olist dataset into a daily decision product that answers:
 

@@ -35,3 +35,14 @@ O [mapa ICM](../CONTEXT.md) determina qual parte do projeto é responsável pelo
 | Mostrar o que a pessoa consegue fazer | A jornada de navegador confere o KPI contra a soma independente dos itens, a seleção por teclado, a troca de idioma e os estados sem pedidos. As imagens só são substituídas após renderizar as dez telas. |
 
 As práticas aplicadas foram `session-pickup`, `architect`, `swarm`, `interrogate`, `tdd`, `benchmark-checklist` e `technical-writing`. O limite de entrega é o do `autopilot-stack`: revisão em PR, sem merge nem publicação da aplicação.
+
+
+## Revisão do front-end: Tabler + histórias de decisão
+
+A revisão local parte de `67631defa9c80fcbed31d117c471c67b5aee47dd`. As [duas licenças e a origem dos componentes](TABLER_PROVENANCE.md) acompanham o pacote. A decisão de não migrar para outro framework mantém Dash e DuckDB, inclusive a entrada WSGI. As tabelas de origem, os quatro Parquets e o banco publicado continuam iguais.
+
+- **Paridade:** na janela padrão, R$ 814.132,53 de receita de itens e 6.201 pedidos. Uma janela de um dia sem itens ainda contém um pedido; entrega sem observações vira traço, não 0%. No recorte padrão, 5.681 de 6.045 entregas avaliáveis estavam no prazo.
+- **Conteúdo:** a decomposição entre volume e ticket é simétrica e aditiva (não causal). A participação recorrente respeita a janela; a prévia da coorte usa o mês de acompanhamento completo, não o mês parcial. O CSV traz as datas das duas janelas e os filtros da exportação.
+- **Leitura:** o usuário pode passar da fila de retenção para um caso e retornar sem perder o contexto; a seleção usa a chave estável, não a posição da linha. Em 390×844, o primeiro valor da Visão geral mudou de y=490 para y=439 e o tamanho da fonte de ~18px para 22px. Em desktop o resumo numérico passa a vir depois da conclusão; não há alegação de menor tempo de carregamento.
+- **Entrega:** empacotamento independente com verificação dos 39 arquivos permitidos. O WSGI funciona isolado e os testes verificam status, tipo de conteúdo dos recursos do índice e licenças. Os estilos aumentam o total bruto de recursos vinculados no HTML inicial em 42.323 bytes. Não foram adicionados pacotes Python, scripts de terceiros, fontes remotas ou CDN ao runtime.
+- **Reprodução:** rode `python -m pytest -m "not browser"` e, com o navegador/driver compatíveis, `RUN_BROWSER_E2E=1 python -m pytest -m browser`. Para construir localmente o bundle independente (sem publicação), use `python -m pipeline package`. Para os artefatos de revisão, `python tools/prepare_review.py DIRETORIO_DAS_CAPTURAS deploy SAIDA` espera `baseline-pt-<rota>-<largura>.png` e `final-pt-<rota>-<largura>.png` em 390 e 1440px. O tour mostra imagens; apenas o pacote local executa consultas e filtros.
