@@ -18,7 +18,6 @@
   <img alt="Python" src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white">
   <img alt="DuckDB" src="https://img.shields.io/badge/DuckDB-analytical%20layer-FFF000?logo=duckdb&logoColor=111">
   <img alt="Dash" src="https://img.shields.io/badge/Dash-Plotly-0B6BDC?logo=plotly&logoColor=white">
-  <img alt="Quality checks" src="https://img.shields.io/badge/data%20checks-14%20passed-15966A">
   <img alt="Tests" src="https://github.com/victorn198/mercora-commerce-intelligence/actions/workflows/ci.yml/badge.svg">
 </p>
 
@@ -39,12 +38,12 @@ Mercora turns the anonymized Olist dataset into a daily decision product that an
 
 | Finding | Business implication |
 |---|---|
-| On-time orders average **4.29 stars**, versus **2.57** for delayed orders | Prioritize high-revenue categories with declining on-time delivery before increasing acquisition spend |
-| Only **3.04%** of customers purchased more than once | Build post-purchase journeys between 30 and 75 days after delivery |
+| On-time orders average **4.29 stars**, versus **2.27** for delayed orders | Prioritize high-revenue categories with declining on-time delivery before increasing acquisition spend |
+| **2,887 of 94,990 eligible customers (3.04%)** purchased more than once | Build post-purchase journeys between 30 and 75 days after delivery |
 | São Paulo generated **R$ 5.20M** in historical item revenue | Compare regions by efficiency and experience, not revenue volume alone |
 | Five categories lead the revenue mix | Give these categories dedicated delivery, rating, and repurchase monitoring |
 
-The findings are reproducible from the project snapshot and are not hardcoded dashboard text. See the complete [analysis and recommendations](docs/INSIGHTS.md).
+For a quick check, set the date to May 15, 2017 in Retention: the May cohort has 1,665 customers by then, rather than the 3,541 it will have at month-end. Future months are blank, not zero. See the complete [analysis and recommendations](docs/INSIGHTS.md).
 
 ## Decision workflow
 
@@ -69,21 +68,21 @@ flowchart LR
     B --> C[(DuckDB facts and dimensions)]
     C --> D[SQL analytical marts]
     D --> E[Dash and Plotly application]
-    C --> F[14 deterministic data checks]
+    C --> F[Snapshot contract and reconciliation checks]
 ```
 
 Orders, items, and payments remain separate facts. Item revenue is aggregated before one-to-many joins, preventing installments or multi-item orders from multiplying revenue.
 
-**Snapshot coverage:** 99,441 orders, 96,096 anonymized customers, and 112,650 order items from 2016-2018. The application always labels these dates as historical.
+**Snapshot coverage:** 99,441 orders, 96,096 anonymized customers, and 112,650 order items in the source facts. The customer lens includes non-cancelled/non-unavailable orders up to the selected purchase date; its final cutoff is August 31, 2018. Delivery and review outcomes are retrospective, not events known on that date.
 
 ## Engineering evidence
 
 - Reproducible `download -> build -> validate -> serve` pipeline.
 - DuckDB star-style model and SQL marts with explicit grain.
-- 14 data checks for uniqueness, integrity, reconciliation, date boundaries, and privacy.
-- 16 automated tests covering metrics, filters, drill-down, localization, packaging, and startup.
+- Snapshot checks for uniqueness, integrity, reconciliation, date boundaries, and privacy.
+- Automated tests covering metrics, filters, drill-down, localization, packaging, and startup.
 - Portuguese and English interfaces with persistent language and direct links.
-- Anonymous published marts; raw CSV files and local runtime data remain outside Git.
+- Pseudonymized published marts; raw CSV files and local runtime data remain outside Git.
 
 Explore the [data model](docs/DATA_MODEL.md), [metric dictionary](docs/METRIC_DICTIONARY.md), [QA report](docs/QA.md), and [deployment notes](docs/DEPLOYMENT.md).
 

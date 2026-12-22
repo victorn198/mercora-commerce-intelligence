@@ -31,12 +31,12 @@ A Mercora transforma a base anonimizada da Olist em um produto diário que respo
 
 | Descoberta | Implicação para o negócio |
 |---|---|
-| Pedidos no prazo têm nota média **4,29**, contra **2,57** nos atrasados | Priorizar categorias de alta receita com piora na entrega antes de ampliar aquisição |
-| Apenas **3,04%** dos clientes compraram mais de uma vez | Criar jornadas pós-compra entre 30 e 75 dias depois da entrega |
+| Pedidos no prazo têm nota média **4,29**, contra **2,27** nos atrasados | Priorizar categorias de alta receita com piora na entrega antes de ampliar aquisição |
+| **2.887 de 94.990 clientes elegíveis (3,04%)** compraram mais de uma vez | Criar jornadas pós-compra entre 30 e 75 dias depois da entrega |
 | São Paulo gerou **R$ 5,20 milhões** em receita histórica de itens | Comparar regiões por eficiência e experiência, não apenas por volume |
 | Cinco categorias lideram o mix de receita | Monitorar entrega, avaliação e recompra dessas categorias separadamente |
 
-Os resultados são reproduzidos a partir do snapshot e não estão escritos de forma fixa no dashboard. Consulte a [análise completa](docs/INSIGHTS.md).
+Para conferir, abra Retention em 15/05/2017: a coorte de maio tem 1.665 clientes até aquele dia, não os 3.541 que terá no fim do mês. Meses futuros ficam em branco, não em zero. Consulte a [análise completa](docs/INSIGHTS.md).
 
 ## Fluxo de decisão
 
@@ -59,21 +59,21 @@ flowchart LR
     B --> C[(Fatos e dimensões no DuckDB)]
     C --> D[Marts analíticos em SQL]
     D --> E[Aplicação Dash e Plotly]
-    C --> F[14 testes determinísticos de dados]
+    C --> F[Controles e reconciliação do snapshot]
 ```
 
 Pedidos, itens e pagamentos permanecem em fatos separados. A receita de itens é agregada antes dos relacionamentos de um-para-muitos, impedindo que parcelas ou múltiplos itens multipliquem valores.
 
-**Cobertura do snapshot:** 99.441 pedidos, 96.096 clientes anonimizados e 112.650 itens entre 2016 e 2018. A aplicação sempre identifica o período como histórico.
+**Cobertura do snapshot:** 99.441 pedidos, 96.096 clientes anonimizados e 112.650 itens na base de origem. A visão de clientes considera pedidos não cancelados e não indisponíveis até a data de compra selecionada, com corte final em 31 de agosto de 2018. Entrega e nota refletem o desfecho registrado, não o que já se sabia naquela data.
 
 ## Evidências de engenharia
 
 - Pipeline reproduzível de download, construção, validação e execução.
 - Modelo analítico no DuckDB e marts SQL com granularidade explícita.
-- 14 controles de unicidade, integridade, reconciliação, datas e privacidade.
-- 16 testes automatizados para métricas, filtros, drill-down, idiomas, empacotamento e inicialização.
+- Controles de unicidade, integridade, reconciliação, datas e privacidade.
+- Testes automatizados para métricas, filtros, drill-down, idiomas, empacotamento e inicialização.
 - Interface em português e inglês com idioma persistente e links diretos.
-- Marts publicados anonimizados; CSVs brutos e dados locais não entram no Git.
+- Marts publicados com identificadores pseudonimizados; CSVs brutos e dados locais não entram no Git.
 
 Consulte o [modelo de dados](docs/DATA_MODEL.md), [dicionário de métricas](docs/METRIC_DICTIONARY.md), [relatório de qualidade](docs/QA.md) e [guia de publicação](docs/DEPLOYMENT.md).
 

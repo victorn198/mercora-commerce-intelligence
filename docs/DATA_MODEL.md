@@ -35,8 +35,8 @@ erDiagram
 
 ## Regra central de granularidade
 
-`fact_orders`, `fact_order_items` e `fact_payments` não são juntadas diretamente para somar receita. Itens e pagamentos são agregados por pedido antes da construção de `mart_orders`. Essa regra elimina o efeito de multiplicação causado por pedidos com vários itens e várias parcelas.
+`fact_orders`, `fact_order_items` e `fact_payments` não são juntadas diretamente para somar receita. Itens e pagamentos são agregados por pedido antes da construção de `mart_orders`. Essa regra elimina o efeito de multiplicação causado por pedidos com vários itens e várias parcelas. Nas quebras por categoria, produto ou estado, o pedido contribui com a soma dos seus itens daquela dimensão, mas apenas uma entrega e uma nota. Um pedido pode pertencer a mais de uma categoria; contagens de pedidos não são aditivas entre categorias.
 
 ## Privacidade
 
-O identificador original de cliente é transformado em um hash de 12 caracteres. Nomes, emails, telefones e endereços completos não existem na fonte publicada nem nos marts da aplicação.
+O identificador original de cliente é transformado em um hash de 12 caracteres. O código é estável para permitir consultas de histórico: isso é pseudonimização, não uma garantia de anonimato. Nomes, emails, telefones e endereços completos não existem na fonte publicada nem nos marts da aplicação.
