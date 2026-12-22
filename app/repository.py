@@ -232,7 +232,7 @@ class AnalyticsRepository:
     def action_queue(self, state: FilterState) -> pd.DataFrame:
         category = self.breakdown(state, "category", limit=20)
         if category.empty:
-            return category
+            return category.assign(priority=pd.Series(dtype=float), signal=pd.Series(dtype=str))
         category = category.copy()
         category["priority"] = (
             category["revenue"].rank(pct=True, ascending=True) * 0.35

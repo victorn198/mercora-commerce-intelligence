@@ -80,6 +80,9 @@ def test_navigation_and_global_window_filter(chrome, local_url):
     text_is(title, "Command Center")
     text_is(revenue, _expected_revenue(30, "pt"))
 
+    click((By.CSS_SELECTOR, "#window input[value='1']"))
+    text_is(revenue, _expected_revenue(1, "pt"))
+
     click((By.CSS_SELECTOR, "#window input[value='7']"))
     text_is(revenue, _expected_revenue(7, "pt"))
 
