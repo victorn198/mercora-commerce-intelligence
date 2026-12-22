@@ -22,3 +22,16 @@ Mercora é um estudo de portfólio com dados públicos históricos da Olist. A a
 ## Revisão visual
 
 As [capturas PT](images/pt/) e [EN](images/en/) são exemplos do snapshot, não prova de disponibilidade do ambiente publicado. Para alterações de filtros, tradução ou layout, valide o fluxo na aplicação local e registre o tamanho da tela, ação e resultado observado.
+
+## Fluxo de revisão usado nesta mudança
+
+O [mapa ICM](../CONTEXT.md) determina qual parte do projeto é responsável pelo dado ou pela interface. O [PStack, revisão 8dc8b6a](https://github.com/backnotprop/pstack/tree/8dc8b6a4d148e04599f0f09ea5043e7a8f87a343/skills), orientou a execução em seis frentes: integração, métricas, pipeline, interface, pacote e verificação independente. Cada frente trabalhou numa cópia separada; a verificação final usa uma única revisão integrada.
+
+| Decisão | O que foi verificado |
+|---|---|
+| Manter Dash e DuckDB em vez de trocar a stack | O benchmark alterna leituras de DuckDB e Parquet, confere a mesma receita antes de comparar tempos e separa consulta do custo de montar uma tela. |
+| Reprovar uma entrega que parece saudável mas não funciona | A revisão removeu uma macro histórica numa cópia do banco: os testes antigos passavam e a consulta da interface falhava. O validador agora executa a consulta. |
+| Não aceitar um relatório de outra base | Um teste enviou um callback real do Dash com `DATA_DIR` alternativo. Antes, a página ignorava o relatório selecionado. Agora ela mostra o resultado daquela base. |
+| Mostrar o que a pessoa consegue fazer | A jornada de navegador confere o KPI contra a soma independente dos itens, a seleção por teclado, a troca de idioma e os estados sem pedidos. As imagens só são substituídas após renderizar as dez telas. |
+
+As práticas aplicadas foram `session-pickup`, `architect`, `swarm`, `interrogate`, `tdd`, `benchmark-checklist` e `technical-writing`. O limite de entrega é o do `autopilot-stack`: revisão em PR, sem merge nem publicação da aplicação.
