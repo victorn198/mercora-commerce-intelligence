@@ -75,7 +75,7 @@ ENGLISH = {
     "Receita de itens": "Item revenue", "Taxa de cancelamento": "Cancellation rate",
     "Item do pedido": "Order item", "Pedido": "Order", "Período filtrado": "Filtered period", "Cliente por janela": "Customer by window", "Pedido avaliado": "Reviewed order",
     "Soma do preço dos itens selecionados, sem frete.": "Sum of selected item prices, excluding freight.",
-    "Contagem distinta de pedidos com itens no recorte selecionado.": "Distinct count of orders containing items in the selected scope.",
+    "Inclui pedidos sem itens, exceto quando o filtro de categoria ou vendedor exige um item correspondente.": "Includes orders without items, except when a category or seller filter requires a matching item.",
     "Clientes anonimizados com ao menos um pedido no recorte.": "Anonymized customers with at least one order in the selected scope.",
     "Receita de itens dividida pelos pedidos distintos.": "Item revenue divided by distinct orders.",
     "Parcela dos clientes ativos cuja primeira compra ocorreu antes da janela atual.": "Share of active customers whose first purchase occurred before the current window.",

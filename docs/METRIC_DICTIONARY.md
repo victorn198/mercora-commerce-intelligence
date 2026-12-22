@@ -3,7 +3,7 @@
 | Métrica | Definição | Granularidade e fonte |
 |---|---|---|
 | Receita | Soma de `price` dos itens comprados no período. Frete não integra a receita. | Item, `fact_order_items` / `mart_sales_lines` |
-| Pedidos | Contagem distinta de `order_id`. | Pedido, `fact_orders` / `mart_orders` |
+| Pedidos | Contagem distinta de `order_id`, inclusive pedidos sem itens, salvo quando um filtro de categoria ou UF do vendedor exige um item correspondente. | Pedido, `fact_orders` / `mart_orders` |
 | Clientes ativos | Clientes anônimos distintos com pedido no período. | Cliente-período, `mart_orders` |
 | Ticket médio | Receita dividida pela quantidade de pedidos. | Período filtrado |
 | Clientes recorrentes | Participação dos clientes ativos cuja primeira compra ocorreu antes do início da janela. | Cliente-período, `mart_customers` + `mart_orders` |
@@ -20,7 +20,7 @@ As métricas respeitam data operacional, janela e filtros aplicáveis. Nenhum pe
 
 ## O que muda com a data e com os filtros?
 
-- **Indicadores de janela:** usam os itens e pedidos incluídos pelos filtros. A participação recorrente conta clientes ativos cuja primeira compra elegível precede o primeiro dia da janela. Uma segunda compra dentro da própria janela não transforma um cliente adquirido nela em recorrente nesse indicador.
+- **Indicadores de janela:** data de compra, UF do cliente, status e pagamento selecionam pedidos, inclusive pedidos sem itens. Categoria e UF do vendedor restringem aos pedidos com itens que atendem a ambos os filtros; somente esses itens contribuem para a receita. Sem esses filtros de item, um pedido sem itens vale um pedido e zero de receita de itens. O mix de pagamento soma os pagamentos registrados dos pedidos selecionados, não a receita dos itens nem o valor líquido após reembolso. A participação recorrente conta clientes ativos cuja primeira compra elegível precede o primeiro dia da janela. Uma segunda compra dentro da própria janela não transforma um cliente adquirido nela em recorrente nesse indicador.
 - **Histórico de clientes, segmentos e coortes:** usam todos os pedidos não cancelados nem indisponíveis, do início da base até o dia selecionado, inclusive. A janela e os filtros de item/pagamento não redefinem essa população. No histórico de cliente, UF e cidade correspondem ao pedido elegível mais recente. Notas e entregas são os desfechos finais registrados para os pedidos selecionados; não é uma reconstrução do status conhecido pelo atendimento naquele dia.
 - **Coorte mensal:** o mês corrente é parcial, inclusive o denominador do mês zero. Um mês que já começou sem recompra vale 0%; um mês futuro não tem observação (não vale 0%). M0 é 100% por definição.
 - **Segmentação RFM:** R e M usam a posição relativa da última compra e da receita total em centavos na população do corte (cinco faixas; empates ficam juntos). F é a contagem de pedidos limitada a 5. “Campeões” exige R≥4, F≥3 e M≥4; “Leais” exige R≥3 e F≥2 dentre os demais. “Novos” têm R≥4 e um pedido; “Em risco”, R≤2 e ao menos dois pedidos; “Hibernando”, R≤2 e um pedido; os demais são “Potenciais”. São regras de priorização, não previsões individuais.

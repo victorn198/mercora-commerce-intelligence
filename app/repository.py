@@ -50,45 +50,33 @@ class AnalyticsRepository:
 
     def _cte(self, state: FilterState, start: date, end: date) -> tuple[str, list]:
         params: list = [start, end]
-        conditions = "l.purchase_date between ? and ?"
-        conditions += self._in_filter("l.category_pt", state.categories, params)
-        conditions += self._in_filter("l.customer_state", state.customer_states, params)
-        conditions += self._in_filter("l.seller_state", state.seller_states, params)
-        conditions += self._in_filter("l.order_status", state.statuses, params)
+        orders = "o.purchase_date between ? and ?"
+        orders += self._in_filter("o.customer_state", state.customer_states, params)
+        orders += self._in_filter("o.order_status", state.statuses, params)
         if state.payment_types:
-            params.extend(state.payment_types)
-            placeholders = ", ".join("?" for _ in state.payment_types)
-            conditions += (
-                " and exists (select 1 from fact_payments fp "
-                "where fp.order_id = l.order_id "
-                f"and fp.payment_type in ({placeholders}))"
-            )
-        sql = f"""
-        with selected_lines as (
-            select l.*
-            from mart_sales_lines l
-            where {conditions}
-        ),
-        selected_orders as (
-            select
-                l.order_id,
-                any_value(l.customer_key) as customer_key,
-                any_value(l.customer_state) as customer_state,
-                any_value(l.customer_city) as customer_city,
-                any_value(l.order_status) as order_status,
-                any_value(l.purchase_date) as purchase_date,
-                any_value(l.is_delivered) as is_delivered,
-                any_value(l.is_cancelled) as is_cancelled,
-                any_value(l.is_on_time) as is_on_time,
-                any_value(l.delivery_days) as delivery_days,
-                any_value(l.review_score) as review_score,
-                sum(l.item_revenue) as revenue,
-                sum(l.freight_value) as freight
-            from selected_lines l
-            group by l.order_id
-        )
-        """
-        return sql, params
+            payment = self._in_filter("p.payment_type", state.payment_types, params)
+            orders += f" and exists (select 1 from fact_payments p where p.order_id = o.order_id {payment})"
+        items = self._in_filter("l.category_pt", state.categories, params)
+        items += self._in_filter("l.seller_state", state.seller_states, params)
+        # Start with actual orders. Only an item-level filter requires an order to
+        # have a matching line (and restricts its item revenue to those lines).
+        if items:
+            selected = """
+                select o.*, i.revenue, i.freight from scoped_orders o
+                join (select order_id, sum(item_revenue) as revenue, sum(freight_value) as freight
+                      from selected_lines group by order_id) i using(order_id)
+            """
+        else:
+            selected = "select o.*, o.item_revenue as revenue, o.freight_value as freight from scoped_orders o"
+        return f"""
+            with scoped_orders as (
+                select o.* from mart_orders o where {orders}
+            ), selected_lines as (
+                select l.* from mart_sales_lines l
+                semi join scoped_orders o using(order_id)
+                where true {items}
+            ), selected_orders as ({selected})
+        """, params
 
     def metadata(self) -> dict:
         with self._connect() as connection:

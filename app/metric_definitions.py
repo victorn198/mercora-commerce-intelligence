@@ -8,7 +8,7 @@ METRICS = {
     },
     "orders": {
         "label": "Pedidos",
-        "definition": "Contagem distinta de pedidos com itens no recorte selecionado.",
+        "definition": "Inclui pedidos sem itens, exceto quando o filtro de categoria ou vendedor exige um item correspondente.",
         "formula": "COUNT(DISTINCT order_id)",
         "grain": "Pedido",
         "source": "olist_orders_dataset.csv + olist_order_items_dataset.csv",
