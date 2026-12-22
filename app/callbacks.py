@@ -299,10 +299,9 @@ def _customer_page(repository: AnalyticsRepository, state: FilterState, lang: st
     )
 
 
-def _trust_page(repository: AnalyticsRepository, project_root: Path, lang: str = "pt"):
+def _trust_page(repository: AnalyticsRepository, quality_path: Path, lang: str = "pt"):
     metadata = repository.metadata()
     counts = repository.table_counts()
-    quality_path = project_root / "data" / "processed" / "quality_report.json"
     quality = json.loads(quality_path.read_text(encoding="utf-8")) if quality_path.exists() else {"checks": {}, "status": "unknown"}
     check_labels_pt = {
         "orders_unique": "Pedidos únicos", "items_unique": "Itens únicos", "payments_unique": "Pagamentos únicos",
@@ -376,7 +375,7 @@ def _trust_page(repository: AnalyticsRepository, project_root: Path, lang: str =
     )
 
 
-def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: Path, max_date: date):
+def register_callbacks(dash_app, repository: AnalyticsRepository, quality_path: Path, max_date: date):
     add_english_terms(repository.category_translations())
     filter_options = repository.filter_options()
 
@@ -524,7 +523,7 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
             "revenue": lambda: _revenue_page(repository, state, drill_state, lang),
             "retention": lambda: _retention_page(repository, state, lang),
             "customers": lambda: _customer_page(repository, state, lang),
-            "trust": lambda: _trust_page(repository, project_root, lang),
+            "trust": lambda: _trust_page(repository, quality_path, lang),
         }
         if lang == "en":
             labels = [f"Window: {state.window_days} day(s)", f"Through: {state.as_of.strftime('%m/%d/%Y')}"]

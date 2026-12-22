@@ -32,7 +32,7 @@ def create_dashboard() -> Dash:
     register_callbacks(
         dashboard,
         repository,
-        settings.root,
+        settings.processed_dir / "quality_report.json",
         metadata["analysis_end_date"],
     )
 
