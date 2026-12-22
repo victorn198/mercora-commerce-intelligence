@@ -331,7 +331,7 @@ button, input { font: inherit; }
 }
 
 @media (max-width: 1200px) {
-  .app-header { grid-template-columns: 180px 1fr; }
+  .app-header { grid-template-columns: 136px minmax(0, 1fr) auto; }
   .source-badge-copy { display: none; }
   .filter-bar { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
   .kpi-grid { grid-template-columns: repeat(3, 1fr); }
@@ -339,9 +339,10 @@ button, input { font: inherit; }
 }
 
 @media (max-width: 760px) {
-  .app-header { position: static; grid-template-columns: 1fr; gap: 5px; padding: 7px 14px; }
+  .app-header { position: static; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 7px 14px; }
+  .header-tools { grid-column: 2; grid-row: 1; }
   .brand-logo { width: 132px; }
-  .top-nav { justify-content: flex-start; overflow-x: auto; }
+  .top-nav { grid-column: 1 / -1; grid-row: 2; min-width: 0; justify-content: flex-start; overflow-x: auto; }
   .nav-button { white-space: nowrap; padding: 7px 9px; }
   .filter-bar { grid-template-columns: 1fr 1fr; padding: 10px 14px; }
   .workspace-heading { padding: 12px 14px 9px; }
@@ -355,6 +356,21 @@ button, input { font: inherit; }
 }
 
 @media (max-width: 460px) {
-  .filter-bar, .kpi-grid, .kpi-grid.four { grid-template-columns: 1fr; }
-  .kpi-card { min-height: 100px; }
+  .filter-bar, .kpi-grid, .kpi-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .window-control { flex-wrap: wrap; gap: 2px 5px; }
+  .kpi-card { min-width: 0; min-height: 92px; padding: 9px; }
+  .kpi-value { font-size: clamp(14px, 4.6vw, 20px); overflow-wrap: anywhere; white-space: normal; }
 }
+
+.scope-note { margin: 10px 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.nav-button:focus-visible, .language-button:focus-visible { outline: 2px solid var(--navy); outline-offset: -2px; }
+
+/* Dash's zero-opacity keyboard input otherwise takes the browser's default 20ch
+   width beyond a narrow filter. Keep it focusable and anchored to its field. */
+.filter-item { position: relative; }
+.filter-item .dash-dropdown-focus-target { width: 1px; max-width: 100%; }
+.filter-item:focus-within > .modern-dropdown { outline: 2px solid var(--blue); }
+.category-picker { padding: 8px 11px; font-size: 12px; color: var(--navy); border-top: 1px solid var(--line-soft); }
+.category-picker summary { cursor: pointer; }
+.category-options { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.category-options button { border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--navy); padding: 6px; cursor: pointer; }

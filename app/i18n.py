@@ -95,7 +95,7 @@ def translate(value, lang: str):
     if value in ENGLISH:
         return ENGLISH[value]
     prefixes = {
-        "Produtos em ": "Products in ", "Janela: ": "Window: ", "Até: ": "Through: ", "Vendedor: ": "Seller: ",
+        "Produtos em ": "Products in ", "Produto ": "Product ", "Janela: ": "Window: ", "Até: ": "Through: ", "Vendedor: ": "Seller: ",
         "Pagamento: ": "Payment: ", "Status geral: ": "Overall status: ", " registros exibidos": " rows shown",
         "Cliente ": "Customer ", " dias": " days",
     }

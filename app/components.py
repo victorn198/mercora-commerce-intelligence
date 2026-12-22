@@ -51,14 +51,14 @@ def drill_toolbar(level: str = "category", enabled: bool = True, lang: str = "pt
     ], className="chart-toolbar", **{"aria-label": "Drill-down controls" if lang == "en" else "Controles de drill down"})
 
 
-def panel(title: str, content, subtitle: str | None = None, class_name: str = "", actions=None):
+def panel(title: str, content, subtitle: str | None = None, class_name: str = "", actions=None, footer=None):
     heading = [html.H3(title)]
     if subtitle:
         heading.append(html.P(subtitle))
     content_class = getattr(content, "className", "") or ""
     panel_class = "chart-panel" if "chart" in content_class.split() else ""
     return html.Section(
-        [html.Div([html.Div(heading, className="panel-heading-copy"), actions], className="panel-heading"), content],
+        [html.Div([html.Div(heading, className="panel-heading-copy"), actions], className="panel-heading"), content, footer],
         className=f"panel {panel_class} {class_name}".strip(),
     )
 

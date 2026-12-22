@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 import pandas as pd
-from dash import Input, Output, State, ctx, dash_table, dcc, html, no_update
+from dash import ALL, Input, Output, State, ctx, dash_table, dcc, html, no_update
 
 from .components import (
     data_table,
@@ -118,24 +118,37 @@ def _table_frame(frame: pd.DataFrame, currency=(), percentages=(), lang: str = "
     return output
 
 
-def _category_view(repository: AnalyticsRepository, state: FilterState, drill_state: dict | None, limit: int):
+def _category_view(repository: AnalyticsRepository, state: FilterState, drill_state: dict | None, limit: int, lang: str = "pt"):
     drill_state = drill_state or {}
     level = drill_state.get("level", "category")
     category = drill_state.get("category")
     if level == "product" and category:
         return (
             repository.product_breakdown(state, category, limit),
-            f"Produtos em {category.replace('_', ' ').title()}",
+            (f"Products in {translate(category, lang)}" if lang == "en" else f"Produtos em {category.replace('_', ' ').title()}"),
             "Granularidade: produto",
             level,
         )
     return repository.breakdown(state, "category", limit), "Categorias que movem o resultado", "Granularidade: categoria", "category"
 
 
+def _category_picker(frame, level: str, lang: str):
+    if level != "category" or frame.empty:
+        return None
+    return html.Details([
+        html.Summary("Choose a category" if lang == "en" else "Escolher categoria"),
+        html.Div([
+            html.Button(str(translate(key, lang)).replace("_", " ").title(),
+                        id={"type": "category-choice", "key": key}, n_clicks=0)
+            for key in frame["dimension"]
+        ], className="category-options"),
+    ], className="category-picker")
+
+
 def _command_page(repository: AnalyticsRepository, state: FilterState, drill_state: dict | None = None, lang: str = "pt"):
     current, previous = repository.current_and_previous_kpis(state)
     trend = repository.trend(state)
-    categories, category_title, category_subtitle, category_level = _category_view(repository, state, drill_state, 10)
+    categories, category_title, category_subtitle, category_level = _category_view(repository, state, drill_state, 10, lang)
     states = repository.breakdown(state, "customer_state", 10)
     actions = repository.action_queue(state)
     actions = _table_frame(actions[["dimension", "revenue", "orders", "on_time_rate", "review_score", "signal"]], currency=("revenue",), percentages=("on_time_rate",), lang=lang)
@@ -155,6 +168,7 @@ def _command_page(repository: AnalyticsRepository, state: FilterState, drill_sta
                         category_subtitle,
                         "span-6",
                         actions=drill_toolbar(category_level, (drill_state or {}).get("enabled", True), lang),
+                        footer=_category_picker(categories, category_level, lang),
                     ),
                     panel(
                         "Fila de ação",
@@ -172,7 +186,7 @@ def _command_page(repository: AnalyticsRepository, state: FilterState, drill_sta
 def _revenue_page(repository: AnalyticsRepository, state: FilterState, drill_state: dict | None = None, lang: str = "pt"):
     current, previous = repository.current_and_previous_kpis(state)
     trend = repository.trend(state)
-    categories, category_title, category_subtitle, category_level = _category_view(repository, state, drill_state, 14)
+    categories, category_title, category_subtitle, category_level = _category_view(repository, state, drill_state, 14, lang)
     category_summary = repository.breakdown(state, "category", 14)
     states = repository.breakdown(state, "customer_state", 12)
     sellers = repository.breakdown(state, "seller_state", 12)
@@ -203,6 +217,7 @@ def _revenue_page(repository: AnalyticsRepository, state: FilterState, drill_sta
                         category_subtitle,
                         "span-4",
                         actions=drill_toolbar(category_level, (drill_state or {}).get("enabled", True), lang),
+                        footer=_category_picker(categories, category_level, lang),
                     ),
                     panel("Estados dos clientes", graph("state-chart", horizontal_bar(states, lang=lang)), "Clique para filtrar", "span-4"),
                     panel("Estados dos vendedores", graph("seller-chart", horizontal_bar(sellers, color="#12315f", lang=lang)), class_name="span-4"),
@@ -218,8 +233,7 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
     current, previous = repository.current_and_previous_kpis(state)
     cohorts = repository.cohort_matrix(state.as_of)
     segments = repository.rfm_segments(state)
-    customers = repository.customer_table(state, limit=30)
-    at_risk = customers[customers["rfm_segment"].isin(["Em risco", "Hibernando"])].head(12)
+    at_risk = repository.customer_table(state, limit=12, segments=("Em risco", "Hibernando"))
     at_risk = _table_frame(at_risk[["customer_key", "customer_state", "rfm_segment", "lifetime_orders", "lifetime_revenue", "recency_days"]], currency=("lifetime_revenue",), lang=lang)
     at_risk.columns = ["Cliente", "UF", "Segmento", "Pedidos", "Receita", "Recência"]
     recurring = current["active_customers"] * current["repeat_share"]
@@ -237,13 +251,24 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
         ],
         className="kpi-grid",
     )
+    history_scope = (
+        "Customer history through the operating date. Window and dimension filters apply to the KPI cards only."
+        if lang == "en" else
+        "Histórico de clientes até a data operacional. A janela e os filtros de dimensão se aplicam apenas aos indicadores acima."
+    )
+    cohort_legend = (
+        "M0 = first purchase. Current month is partial; blanks are not yet observable."
+        if lang == "en" else
+        "M0 = primeira compra. O mês atual é parcial; células em branco ainda não são observáveis."
+    )
     return html.Div(
         [
             page_intro("Comportamento do cliente", "Retenção e recompra", "Separe aquisição de recorrência e conecte fidelidade à experiência de entrega."),
             cards,
+            html.P(history_scope, className="scope-note"),
             html.Div(
                 [
-                    panel("Retenção por coorte", graph("cohort-chart", cohort_heatmap(cohorts, lang)), "M0 representa o mês da primeira compra", "span-8"),
+                    panel("Retenção por coorte", graph("cohort-chart", cohort_heatmap(cohorts, lang)), cohort_legend, "span-8"),
                     panel("Segmentos RFM", graph("segment-chart", segment_bar(segments, lang)), class_name="span-4"),
                     panel("Clientes para recuperação", data_table("risk-table", at_risk, [{"name": c, "id": c} for c in at_risk.columns], 12), "Recência e valor histórico orientam a prioridade", "span-12"),
                 ],
@@ -260,7 +285,12 @@ def _customer_page(repository: AnalyticsRepository, state: FilterState, lang: st
             html.Div(
                 [
                     dcc.Input(id="customer-search", type="search", placeholder="Digite parte do identificador do cliente", debounce=True, className="search-input"),
-                    html.Span("Os identificadores são hashes; nenhum nome, e-mail ou telefone é armazenado.", className="privacy-note"),
+                    html.Span(
+                        "Customer history through the operating date, independent of the window and dimension filters. Search by anonymous ID."
+                        if lang == "en" else
+                        "Histórico de clientes até a data operacional, independente da janela e dos filtros de dimensão. Pesquise pelo ID anônimo.",
+                        className="privacy-note",
+                    ),
                 ],
                 className="customer-search-bar",
             ),
@@ -350,6 +380,11 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
     add_english_terms(repository.category_translations())
     filter_options = repository.filter_options()
 
+    dash_app.clientside_callback(
+        "function(lang) { const code = lang === 'en' ? 'en' : 'pt-BR'; document.documentElement.lang = code; return code; }",
+        Output("app-shell", "lang"), Input("language-store", "data"),
+    )
+
     @dash_app.callback(
         Output("language-store", "data"),
         Input("language-pt", "n_clicks"),
@@ -357,16 +392,18 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
         Input("url", "search"),
     )
     def select_language(_, __, search):
-        if ctx.triggered_id == "url":
-            requested = parse_qs((search or "").lstrip("?")).get("lang", ["pt"])[0]
-            return "en" if requested == "en" else "pt"
-        return "en" if ctx.triggered_id == "language-en" else "pt"
+        if ctx.triggered_id in {"language-en", "language-pt"}:
+            return ctx.triggered_id.removeprefix("language-")
+        requested = parse_qs((search or "").lstrip("?")).get("lang", [None])[0]
+        # Bare links leave the user's local selection alone; explicit bilingual links override it.
+        return requested if requested in {"pt", "en"} else no_update
 
     @dash_app.callback(
         Output("language-pt", "className"), Output("language-en", "className"),
+        Output("language-pt", "aria-pressed"), Output("language-en", "aria-pressed"),
         Output("nav-command", "children"), Output("nav-revenue", "children"), Output("nav-retention", "children"), Output("nav-customers", "children"), Output("nav-trust", "children"),
         Output("source-badge-label", "children"), Output("period-label", "children"), Output("period-value", "children"), Output("source-label", "children"), Output("source-value", "children"),
-        Output("as-of-label", "children"), Output("as-of", "display_format"), Output("window-label", "children"), Output("window", "options"), Output("category-label", "children"), Output("customer-state-label", "children"), Output("seller-state-label", "children"), Output("payment-label", "children"), Output("status-label", "children"), Output("reset-filters", "children"), Output("reset-filters", "title"), Output("footer-source", "children"),
+        Output("as-of-label", "children"), Output("as-of", "placeholder"), Output("as-of", "display_format"), Output("window-label", "children"), Output("window", "options"), Output("category-label", "children"), Output("customer-state-label", "children"), Output("seller-state-label", "children"), Output("payment-label", "children"), Output("status-label", "children"), Output("reset-filters", "children"), Output("reset-filters", "title"), Output("footer-source", "children"),
         Output("category-filter", "options"), Output("customer-state-filter", "options"), Output("seller-state-filter", "options"), Output("payment-filter", "options"), Output("status-filter", "options"),
         Output("category-filter", "placeholder"), Output("customer-state-filter", "placeholder"), Output("seller-state-filter", "placeholder"), Output("payment-filter", "placeholder"), Output("status-filter", "placeholder"),
         Output("category-filter", "labels"), Output("customer-state-filter", "labels"), Output("seller-state-filter", "labels"), Output("payment-filter", "labels"), Output("status-filter", "labels"),
@@ -379,9 +416,10 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
         placeholder_any = "All" if en else "Todos"
         return (
             "language-button active" if not en else "language-button", "language-button active" if en else "language-button",
-            "Command Center", "Revenue", "Retention", "Customers", "Data Trust",
+            "false" if en else "true", "true" if en else "false",
+            "Command Center", "Revenue" if en else "Receita", "Retention" if en else "Retenção", "Customers" if en else "Clientes", "Data Trust",
             "Historical data" if en else "Base histórica", "Period" if en else "Período", f"through {max_date.strftime('%m/%d/%Y')}" if en else f"até {max_date.strftime('%d/%m/%Y')}", "Source" if en else "Fonte", "Olist · historical data" if en else "Olist · dados históricos",
-            "Operating date" if en else "Data operacional", "MM/DD/YYYY" if en else "DD/MM/YYYY", "Window" if en else "Janela", [{"label": "Day" if en else "Dia", "value": 1}, {"label": "7 days" if en else "7 dias", "value": 7}, {"label": "30 days" if en else "30 dias", "value": 30}],
+            "Operating date" if en else "Data operacional", "Operating date" if en else "Data operacional", "MM/DD/YYYY" if en else "DD/MM/YYYY", "Window" if en else "Janela", [{"label": "Day" if en else "Dia", "value": 1}, {"label": "7 days" if en else "7 dias", "value": 7}, {"label": "30 days" if en else "30 dias", "value": 30}],
             "Category" if en else "Categoria", "Customer state" if en else "Estado cliente", "Seller state" if en else "Estado vendedor", "Payment" if en else "Pagamento", "Status", "Reset" if en else "Limpar", "Reset filters" if en else "Limpar filtros", "Source: Olist Brazilian E-Commerce Public Dataset" if en else "Fonte: Olist Brazilian E-Commerce Public Dataset",
             localized_options(filter_options["categories"], lang), localized_options(filter_options["customer_states"], lang), localized_options(filter_options["seller_states"], lang), localized_options(filter_options["payment_types"], lang), localized_options(filter_options["statuses"], lang),
             placeholder_all, placeholder_any, placeholder_any, placeholder_any, placeholder_any,
@@ -402,10 +440,12 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
 
     @dash_app.callback(
         *[Output(f"nav-{key}", "className") for key in NAV_KEYS],
+        *[Output(f"nav-{key}", "aria-current") for key in NAV_KEYS],
         Input("page-store", "data"),
     )
     def style_navigation(page):
-        return tuple("nav-button active" if key == page else "nav-button" for key in NAV_KEYS)
+        return (*("nav-button active" if key == page else "nav-button" for key in NAV_KEYS),
+                *("page" if key == page else "false" for key in NAV_KEYS))
 
     @dash_app.callback(
         Output("as-of", "date"),
@@ -416,7 +456,7 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
         Output("payment-filter", "value"),
         Output("status-filter", "value"),
         Input("reset-filters", "n_clicks"),
-        Input("state-chart", "clickData"),
+        Input("state-chart", "clickData", allow_optional=True),
         State("customer-state-filter", "value"),
         prevent_initial_call=True,
     )
@@ -431,24 +471,29 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
 
     @dash_app.callback(
         Output("category-drill-store", "data"),
-        Input("category-drill-down", "n_clicks"),
-        Input("category-drill-up", "n_clicks"),
-        Input("category-drill-reset", "n_clicks"),
-        Input("category-chart", "clickData"),
+        Input("category-drill-down", "n_clicks", allow_optional=True),
+        Input("category-drill-up", "n_clicks", allow_optional=True),
+        Input("category-drill-reset", "n_clicks", allow_optional=True),
+        Input("category-chart", "clickData", allow_optional=True),
+        Input({"type": "category-choice", "key": ALL}, "n_clicks"),
         Input("reset-filters", "n_clicks"),
         State("category-drill-store", "data"),
         prevent_initial_call=True,
     )
-    def category_drill(_, __, ___, click_data, ____, current):
+    def category_drill(_, __, ___, click_data, choices, ____, current):
         current = current or {"level": "category", "category": None, "enabled": True}
         trigger = ctx.triggered_id
+        if isinstance(trigger, dict):
+            if trigger.get("type") == "category-choice" and any(choices or ()):
+                return {"level": "product", "category": trigger["key"], "enabled": True}
+            return no_update
         if trigger in {"category-drill-up", "category-drill-reset", "reset-filters"}:
             return {"level": "category", "category": None, "enabled": True}
         if trigger == "category-drill-down":
             return {**current, "enabled": True}
         if trigger == "category-chart" and click_data and current.get("level", "category") == "category" and current.get("enabled", True):
             point = click_data["points"][0]
-            category = point.get("y") or point.get("customdata", [None])[0]
+            category = (point.get("customdata") or [None])[0] or point.get("y")
             if category:
                 return {"level": "product", "category": category, "enabled": True}
         return no_update
@@ -500,7 +545,7 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
         Output("customer-detail", "children"),
         Input("customer-search", "value"),
         Input("language-store", "data"),
-        State("as-of", "date"),
+        Input("as-of", "date"),
         prevent_initial_call=False,
     )
     def customer_lookup(search, lang, as_of):
@@ -513,7 +558,7 @@ def register_callbacks(dash_app, repository: AnalyticsRepository, project_root: 
         if customers.empty:
             return _localize(table, lang), _localize(panel("Detalhe", html.P("Nenhum cliente encontrado.", className="empty-copy")), lang)
         selected = customers.iloc[0]
-        orders = repository.customer_orders(selected["customer_key"])
+        orders = repository.customer_orders(selected["customer_key"], state.as_of)
         order_display = _table_frame(orders, currency=("item_revenue", "freight_value"), lang=lang)
         if not order_display.empty:
             order_display["purchase_date"] = pd.to_datetime(order_display["purchase_date"]).dt.strftime("%Y-%m-%d")

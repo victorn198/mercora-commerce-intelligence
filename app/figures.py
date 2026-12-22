@@ -137,18 +137,34 @@ def cohort_heatmap(frame: pd.DataFrame, lang: str = "pt") -> go.Figure:
     if frame.empty:
         return empty_figure(lang=lang)
     matrix = frame.pivot(index="cohort_month", columns="month_number", values="retention_rate").sort_index()
+    # The first month is 100% by definition; almost all repeat rates are below 1%.
+    # Future months have no row, not a zero retention rate.
+    def label(value):
+        if pd.isna(value):
+            return ""
+        if value in (0, 1):
+            return "0%" if value == 0 else "100%"
+        formatted = f"{value:.2%}" if value >= 0.0001 else "<0.01%"
+        return formatted if lang == "en" else formatted.replace(".", ",")
+
+    counts = [
+        frame.pivot(index="cohort_month", columns="month_number", values=col).reindex_like(matrix)
+        for col in ("active_customers", "cohort_customers")
+    ]
     figure = go.Figure(
         go.Heatmap(
             z=matrix.values,
             x=[f"M{int(column)}" for column in matrix.columns],
             y=[value.strftime("%Y-%m") for value in matrix.index],
-            colorscale=[[0, "#eef5ff"], [0.45, "#84b8ec"], [1, NAVY]],
-            zmin=0,
-            zmax=1,
-            text=[[f"{value:.0%}" if pd.notna(value) else "" for value in row] for row in matrix.values],
-            texttemplate="%{text}",
-            hovertemplate=(("Cohort" if lang == "en" else "Coorte") + " %{y}<br>%{x}: %{z:.0%}<extra></extra>"),
-            colorbar=dict(title="Retention" if lang == "en" else "Retenção", tickformat=".0%"),
+            colorscale=[[0, "#f2f7fc"], [0.01, "#76a9d8"], [0.05, "#3271ac"], [1, NAVY]],
+            zmin=0, zmax=1,
+            text=[[label(value) for value in row] for row in matrix.values],
+            texttemplate="%{text}", hoverongaps=False,
+            customdata=[[[a, n] for a, n in zip(active, size)]
+                        for active, size in zip(counts[0].values, counts[1].values)],
+            hovertemplate=(("Cohort" if lang == "en" else "Coorte") +
+                           " %{y}<br>%{x}: %{text}<br>%{customdata[0]:,.0f} / %{customdata[1]:,.0f}<extra></extra>"),
+            showscale=False,
         )
     )
     return _base(figure, height=390, bottom_margin=42)
