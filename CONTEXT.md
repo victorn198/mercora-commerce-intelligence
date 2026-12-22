@@ -9,4 +9,6 @@ The executable paths stay in place. The two contracts sit under documentation so
 
 **Sources of truth.** Use the [metric dictionary](docs/METRIC_DICTIONARY.md) for business meaning and the [data model](docs/DATA_MODEL.md) for grain. The [build manifest](data/processed/build_manifest.json) records the last build; the [quality report](data/processed/quality_report.json) records validation on the published database. Neither establishes that a later UI change works.
 
+**Verification route.** For a cross-cutting change, use the [dashboard and pipeline QA guide](docs/QA.md) for independent business, browser and packaging checks. It records how the ICM routes and PStack review practices work together.
+
 **Handoff.** In the change's PR, record the affected metric or interaction, the files changed, the check actually run and its result. Note any skipped checks; do not replace a failed gate with an older screenshot or QA report.
