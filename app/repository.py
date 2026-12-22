@@ -172,20 +172,41 @@ class AnalyticsRepository:
             "customer_state": "l.customer_state",
             "seller_state": "l.seller_state",
         }
-        column = allowed[dimension]
+        return self._order_grain_breakdown(state, allowed[dimension], limit)
+
+    def _order_grain_breakdown(
+        self, state: FilterState, column: str, limit: int, *, category: str | None = None
+    ) -> pd.DataFrame:
+        # A multi-item order contributes all of its revenue, but only one delivery
+        # and one review to each dimension it actually touches.
         cte, params = self._cte(state, state.start_date, state.as_of)
+        predicate = ""
+        label = "dimension_key"
+        if category is not None:
+            predicate = "where l.category_pt = ?"
+            params.append(category)
+            label = "'Produto ' || substr(dimension_key, 1, 8)"
         params.append(limit)
         query = cte + f"""
-        select
-            {column} as dimension,
-            sum(l.item_revenue) as revenue,
-            count(distinct l.order_id) as orders,
-            count(distinct l.customer_key) as customers,
-            avg(case when l.is_on_time then 1.0 when l.is_on_time is false then 0.0 end) as on_time_rate,
-            avg(l.review_score) as review_score
-        from selected_lines l
-        group by {column}
-        order by revenue desc
+        , dimension_orders as (
+            select {column} as dimension_key, l.order_id,
+                   any_value(l.customer_key) as customer_key,
+                   sum(l.item_revenue) as item_revenue,
+                   any_value(l.is_on_time) as is_on_time,
+                   any_value(l.review_score) as review_score
+            from selected_lines l
+            {predicate}
+            group by 1, 2
+        )
+        select {label} as dimension,
+               sum(item_revenue) as revenue,
+               count(*) as orders,
+               count(distinct customer_key) as customers,
+               avg(is_on_time::integer) as on_time_rate,
+               avg(review_score) as review_score
+        from dimension_orders
+        group by dimension_key
+        order by revenue desc, dimension_key
         limit ?
         """
         with self._connect() as connection:
@@ -205,24 +226,7 @@ class AnalyticsRepository:
             return connection.execute(query, params).fetchdf()
 
     def product_breakdown(self, state: FilterState, category: str, limit: int = 12) -> pd.DataFrame:
-        cte, params = self._cte(state, state.start_date, state.as_of)
-        params.extend([category, limit])
-        query = cte + """
-        select
-            'Produto ' || substr(l.product_id, 1, 8) as dimension,
-            sum(l.item_revenue) as revenue,
-            count(distinct l.order_id) as orders,
-            count(distinct l.customer_key) as customers,
-            avg(case when l.is_on_time then 1.0 when l.is_on_time is false then 0.0 end) as on_time_rate,
-            avg(l.review_score) as review_score
-        from selected_lines l
-        where l.category_pt = ?
-        group by l.product_id
-        order by revenue desc
-        limit ?
-        """
-        with self._connect() as connection:
-            return connection.execute(query, params).fetchdf()
+        return self._order_grain_breakdown(state, "l.product_id", limit, category=category)
 
     def action_queue(self, state: FilterState) -> pd.DataFrame:
         category = self.breakdown(state, "category", limit=20)
