@@ -4,6 +4,15 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      official_csv_rebuild:
+        description: Re-download all nine official Olist CSVs and rebuild the independent witness
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -18,5 +27,28 @@ jobs:
         run: pip install -r requirements.txt
       - name: Validate analytical snapshot
         run: python -m pipeline validate
-      - name: Run automated tests
-        run: pytest -q
+      - name: Fetch pinned official CSVs only on an explicitly requested full audit
+        if: github.event_name == 'workflow_dispatch' && inputs.official_csv_rebuild
+        run: python -m pipeline download
+      - name: Independent source witness vs. shipped artifacts, queries and visible cards
+        run: |
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.official_csv_rebuild }}" = "true" ]; then
+            python -m audit.verify --raw data/raw --report source-audit.json
+          else
+            python -m audit.verify --report source-audit.json
+          fi
+      - name: Retain independent audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mercora-source-audit
+          path: source-audit.json
+          if-no-files-found: error
+      - name: Run non-browser tests
+        run: python -m pytest -m "not browser"
+      - name: Exercise live navigation, translations and revenue filters in Chrome
+        env:
+          RUN_BROWSER_E2E: "1"
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$CHROME_BIN" --version
+          python -m pytest -m browser

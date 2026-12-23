@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "as_of": "2018-08-31",
+  "window": "Order purchase date, inclusive start/end. Payment, status and customer state select orders; category and seller state restrict both orders and contributing items. Canceled and unavailable orders remain in window unless filtered explicitly.",
+  "history": "All noncanceled and nonunavailable orders up to inclusive operating date. Window filters do not change history. Reviews and deliveries are final observations, not historical event snapshots.",
+  "metrics": {
+    "revenue": ["selected item", "BRL", "sum of item price cents / 100; excludes freight; empty = 0"],
+    "orders": ["order", "count", "distinct selected order IDs; includes itemless orders if no item-level filter"],
+    "active_customers": ["customer/window", "count", "distinct buyer identities among selected orders"],
+    "average_ticket": ["order/window", "BRL/order", "revenue / orders; undefined if no orders"],
+    "on_time_rate": ["order", "fraction", "actual calendar day <= promised day / orders with both dates"],
+    "cancellation_rate": ["order", "fraction", "canceled or unavailable orders / all selected orders"],
+    "review_score": ["reviewed order", "1–5 points", "mean of each selected order's mean available review; no item-line weighting"],
+    "repeat_share": ["customer/window", "fraction", "distinct active buyers with first eligible order before window / active customers"],
+    "returning_customers": ["customer/window", "count", "numerator of repeat_share"],
+    "without_prior_eligible": ["customer/window", "count", "active minus returning; includes a buyer with only canceled orders; not necessarily a new paying customer"],
+    "payment_mix": ["payment event", "BRL by method", "sum all payments on selected orders, not allocated revenue"],
+    "category_share": ["item/category", "fraction", "category item revenue / all filtered item revenue; do not sum distinct order counts across categories"],
+    "revenue_bridge": ["two equally-long periods", "BRL", "order-count delta times mean ticket; ticket delta times mean order count; additive, not causal; undefined if either period has zero orders"],
+    "cohort_retention": ["customer/month", "fraction", "distinct active buyers of cohort in month N / cohort size at cutoff; future months absent, observed empty months zero"],
+    "rfm": ["customer as of cutoff", "days, orders, BRL and segment", "R/M: 1 + floor(5 * percent_rank), capped at 5; frequency min(5, lifetime orders); ties together. Champions R>=4/F>=3/M>=4; Loyal R>=3/F>=2; New R>=4/F=1; At risk R<=2/F>=2; Hibernating R<=2/F=1; others Potential."],
+    "category_queue": ["up to 20 categories by revenue", "relative priority", "35% revenue percentile, 40% poor on-time and 25% poor review; up to 8; missing on-time/review use 1/5 for ranking only"],
+    "customer_queue": ["eligible historical customer", "BRL", "up to 12 At risk/Hibernating customers by historical item revenue"],
+    "case_concentration": ["selected customer's eligible order history", "fraction", "largest single order item revenue / total historical item revenue, when nonzero"]
+  },
+  "scopes": {
+    "close30": {"end":"2018-08-31","days":30},
+    "previous30": {"end":"2018-08-01","days":30},
+    "midmonth": {"end":"2017-05-15","days":30},
+    "one_itemless": {"end":"2018-08-31","days":1,"statuses":["canceled"],"customer_states":["SP"],"payment_types":["voucher"]},
+    "no_orders": {"end":"2018-08-31","days":1,"customer_states":["RJ"]},
+    "observed_zero": {"end":"2018-08-22","days":1,"customer_states":["MA"]},
+    "no_reviews": {"end":"2018-07-19","days":1,"customer_states":["RN"]},
+    "lines_only": {"end":"2018-08-31","days":30,"categories":["cama_mesa_banho"],"seller_states":["SP"]},
+    "split_methods": {"end":"2018-08-15","days":7,"payment_types":["credit_card","voucher"]},
+    "crossed_filters": {"end":"2018-06-30","days":30,"customer_states":["SP","RJ"],"seller_states":["SP"],"categories":["beleza_saude","esporte_lazer"],"payment_types":["credit_card"],"statuses":["delivered"]}
+  }
+}

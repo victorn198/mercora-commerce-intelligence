@@ -81,7 +81,7 @@ select
     o.order_status in ('canceled', 'unavailable') as is_cancelled,
     case
         when o.order_delivered_customer_date is null then null
-        else cast(o.order_delivered_customer_date as timestamp) <= cast(o.order_estimated_delivery_date as timestamp)
+        else cast(o.order_delivered_customer_date as date) <= cast(o.order_estimated_delivery_date as date)
     end as is_on_time,
     date_diff('day', cast(o.order_purchase_timestamp as timestamp), cast(o.order_delivered_customer_date as timestamp)) as delivery_days
 from raw_orders o

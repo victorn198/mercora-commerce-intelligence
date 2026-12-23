@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, timedelta
+from functools import cached_property
 from pathlib import Path
 from typing import Iterable
 
@@ -49,45 +50,33 @@ class AnalyticsRepository:
 
     def _cte(self, state: FilterState, start: date, end: date) -> tuple[str, list]:
         params: list = [start, end]
-        conditions = "l.purchase_date between ? and ?"
-        conditions += self._in_filter("l.category_pt", state.categories, params)
-        conditions += self._in_filter("l.customer_state", state.customer_states, params)
-        conditions += self._in_filter("l.seller_state", state.seller_states, params)
-        conditions += self._in_filter("l.order_status", state.statuses, params)
+        orders = "o.purchase_date between ? and ?"
+        orders += self._in_filter("o.customer_state", state.customer_states, params)
+        orders += self._in_filter("o.order_status", state.statuses, params)
         if state.payment_types:
-            params.extend(state.payment_types)
-            placeholders = ", ".join("?" for _ in state.payment_types)
-            conditions += (
-                " and exists (select 1 from fact_payments fp "
-                "where fp.order_id = l.order_id "
-                f"and fp.payment_type in ({placeholders}))"
-            )
-        sql = f"""
-        with selected_lines as (
-            select l.*
-            from mart_sales_lines l
-            where {conditions}
-        ),
-        selected_orders as (
-            select
-                l.order_id,
-                any_value(l.customer_key) as customer_key,
-                any_value(l.customer_state) as customer_state,
-                any_value(l.customer_city) as customer_city,
-                any_value(l.order_status) as order_status,
-                any_value(l.purchase_date) as purchase_date,
-                any_value(l.is_delivered) as is_delivered,
-                any_value(l.is_cancelled) as is_cancelled,
-                any_value(l.is_on_time) as is_on_time,
-                any_value(l.delivery_days) as delivery_days,
-                any_value(l.review_score) as review_score,
-                sum(l.item_revenue) as revenue,
-                sum(l.freight_value) as freight
-            from selected_lines l
-            group by l.order_id
-        )
-        """
-        return sql, params
+            payment = self._in_filter("p.payment_type", state.payment_types, params)
+            orders += f" and exists (select 1 from fact_payments p where p.order_id = o.order_id {payment})"
+        items = self._in_filter("l.category_pt", state.categories, params)
+        items += self._in_filter("l.seller_state", state.seller_states, params)
+        # Start with actual orders. Only an item-level filter requires an order to
+        # have a matching line (and restricts its item revenue to those lines).
+        if items:
+            selected = """
+                select o.*, i.revenue, i.freight from scoped_orders o
+                join (select order_id, sum(item_revenue) as revenue, sum(freight_value) as freight
+                      from selected_lines group by order_id) i using(order_id)
+            """
+        else:
+            selected = "select o.*, o.item_revenue as revenue, o.freight_value as freight from scoped_orders o"
+        return f"""
+            with scoped_orders as (
+                select o.* from mart_orders o where {orders}
+            ), selected_lines as (
+                select l.* from mart_sales_lines l
+                semi join scoped_orders o using(order_id)
+                where true {items}
+            ), selected_orders as ({selected})
+        """, params
 
     def metadata(self) -> dict:
         with self._connect() as connection:
@@ -125,12 +114,17 @@ class AnalyticsRepository:
         start = start or state.start_date
         end = end or state.as_of
         cte, params = self._cte(state, start, end)
-        params.append(start)
+        params.extend([start, start])
         query = cte + """
         select
             coalesce(sum(o.revenue), 0) as revenue,
             count(*) as orders,
             count(distinct o.customer_key) as active_customers,
+            count(o.is_on_time) as delivery_evaluable,
+            count(o.review_score) as reviews_evaluable,
+            count(*) filter (where o.is_on_time) as on_time_orders,
+            count(*) filter (where o.is_cancelled) as cancelled_orders,
+            count(distinct case when c.first_purchase_date < ? then o.customer_key end) as returning_customers,
             coalesce(sum(o.revenue) / nullif(count(*), 0), 0) as average_ticket,
             coalesce(
                 count(distinct case when c.first_purchase_date < ? then o.customer_key end)::double
@@ -172,20 +166,41 @@ class AnalyticsRepository:
             "customer_state": "l.customer_state",
             "seller_state": "l.seller_state",
         }
-        column = allowed[dimension]
+        return self._order_grain_breakdown(state, allowed[dimension], limit)
+
+    def _order_grain_breakdown(
+        self, state: FilterState, column: str, limit: int, *, category: str | None = None
+    ) -> pd.DataFrame:
+        # A multi-item order contributes all of its revenue, but only one delivery
+        # and one review to each dimension it actually touches.
         cte, params = self._cte(state, state.start_date, state.as_of)
+        predicate = ""
+        label = "dimension_key"
+        if category is not None:
+            predicate = "where l.category_pt = ?"
+            params.append(category)
+            label = "'Produto ' || substr(dimension_key, 1, 8)"
         params.append(limit)
         query = cte + f"""
-        select
-            {column} as dimension,
-            sum(l.item_revenue) as revenue,
-            count(distinct l.order_id) as orders,
-            count(distinct l.customer_key) as customers,
-            avg(case when l.is_on_time then 1.0 when l.is_on_time is false then 0.0 end) as on_time_rate,
-            avg(l.review_score) as review_score
-        from selected_lines l
-        group by {column}
-        order by revenue desc
+        , dimension_orders as (
+            select {column} as dimension_key, l.order_id,
+                   any_value(l.customer_key) as customer_key,
+                   sum(l.item_revenue) as item_revenue,
+                   any_value(l.is_on_time) as is_on_time,
+                   any_value(l.review_score) as review_score
+            from selected_lines l
+            {predicate}
+            group by 1, 2
+        )
+        select {label} as dimension,
+               sum(item_revenue) as revenue,
+               count(*) as orders,
+               count(distinct customer_key) as customers,
+               avg(is_on_time::integer) as on_time_rate,
+               avg(review_score) as review_score
+        from dimension_orders
+        group by dimension_key
+        order by revenue desc, dimension_key
         limit ?
         """
         with self._connect() as connection:
@@ -205,29 +220,12 @@ class AnalyticsRepository:
             return connection.execute(query, params).fetchdf()
 
     def product_breakdown(self, state: FilterState, category: str, limit: int = 12) -> pd.DataFrame:
-        cte, params = self._cte(state, state.start_date, state.as_of)
-        params.extend([category, limit])
-        query = cte + """
-        select
-            'Produto ' || substr(l.product_id, 1, 8) as dimension,
-            sum(l.item_revenue) as revenue,
-            count(distinct l.order_id) as orders,
-            count(distinct l.customer_key) as customers,
-            avg(case when l.is_on_time then 1.0 when l.is_on_time is false then 0.0 end) as on_time_rate,
-            avg(l.review_score) as review_score
-        from selected_lines l
-        where l.category_pt = ?
-        group by l.product_id
-        order by revenue desc
-        limit ?
-        """
-        with self._connect() as connection:
-            return connection.execute(query, params).fetchdf()
+        return self._order_grain_breakdown(state, "l.product_id", limit, category=category)
 
     def action_queue(self, state: FilterState) -> pd.DataFrame:
         category = self.breakdown(state, "category", limit=20)
         if category.empty:
-            return category
+            return category.assign(priority=pd.Series(dtype=float), signal=pd.Series(dtype=str))
         category = category.copy()
         category["priority"] = (
             category["revenue"].rank(pct=True, ascending=True) * 0.35
@@ -240,69 +238,77 @@ class AnalyticsRepository:
         )
         return category.sort_values("priority", ascending=False).head(8)
 
+    @cached_property
+    def analysis_end(self) -> date:
+        # One immutable dataset per app instance; no cache shared across different snapshots.
+        with self._connect() as connection:
+            return connection.execute("select analysis_end_date from build_metadata").fetchone()[0]
+
+    def _history(self, entity: str, as_of: date) -> tuple[str, list]:
+        # Names are code-owned; only cutoff values are supplied by the user.
+        published, historical = {
+            "customers": ("mart_customers", "customers_at"),
+            "cohorts": ("mart_cohorts", "cohorts_at"),
+        }[entity]
+        if as_of >= self.analysis_end:
+            return published, []
+        return f"{historical}(?::date)", [as_of]
+
     def cohort_matrix(self, as_of: date, cohorts: int = 12, months: int = 6) -> pd.DataFrame:
+        relation, params = self._history("cohorts", as_of)
         with self._connect() as connection:
             return connection.execute(
-                """
-                select cohort_month, month_number, retention_rate
-                from mart_cohorts
-                where cohort_month <= date_trunc('month', ?::date)
-                  and month_number between 0 and ?
+                f"""
+                select cohort_month, month_number, active_customers, cohort_customers, retention_rate
+                from {relation}
+                where month_number between 0 and ?
                 qualify dense_rank() over(order by cohort_month desc) <= ?
                 order by cohort_month, month_number
                 """,
-                [as_of, months, cohorts],
+                [*params, months, cohorts],
             ).fetchdf()
 
     def rfm_segments(self, state: FilterState) -> pd.DataFrame:
+        relation, params = self._history("customers", state.as_of)
         with self._connect() as connection:
             return connection.execute(
-                """
+                f"""
                 select rfm_segment as dimension, count(*) as customers, sum(lifetime_revenue) as revenue
-                from mart_customers
-                where last_purchase_date <= ?
+                from {relation}
                 group by rfm_segment
-                order by customers desc
-                """,
-                [state.as_of],
+                order by customers desc, dimension
+                """, params,
             ).fetchdf()
 
-    def customer_table(self, state: FilterState, search: str = "", limit: int = 100) -> pd.DataFrame:
+    def customer_table(self, state: FilterState, search: str = "", limit: int = 100,
+                       segments: tuple[str, ...] = ()) -> pd.DataFrame:
+        relation, params = self._history("customers", state.as_of)
         search = search.strip().lower()
+        params.extend([search, search])
+        segment_filter = self._in_filter("rfm_segment", segments, params)
         with self._connect() as connection:
             return connection.execute(
-                """
+                f"""
                 select
-                    customer_key,
-                    customer_state,
-                    customer_city,
-                    rfm_segment,
-                    lifetime_orders,
-                    round(lifetime_revenue, 2) as lifetime_revenue,
-                    recency_days,
-                    days_to_second_purchase,
+                    customer_key, customer_state, customer_city, rfm_segment, lifetime_orders,
+                    round(lifetime_revenue, 2) as lifetime_revenue, recency_days, days_to_second_purchase,
                     round(average_review, 2) as average_review
-                from mart_customers
-                where last_purchase_date <= ?
-                  and (? = '' or lower(customer_key) like '%' || ? || '%')
-                order by lifetime_revenue desc
+                from {relation}
+                where (? = '' or contains(lower(customer_key), ?)) {segment_filter}
+                order by lifetime_revenue desc, customer_key
                 limit ?
-                """,
-                [state.as_of, search, search, limit],
+                """, [*params, limit],
             ).fetchdf()
 
-    def customer_orders(self, customer_key: str) -> pd.DataFrame:
-        if not customer_key:
-            return pd.DataFrame()
+    def customer_orders(self, customer_key: str, as_of: date) -> pd.DataFrame:
         with self._connect() as connection:
             return connection.execute(
                 """
                 select purchase_date, order_id, item_revenue, freight_value, review_score, is_on_time
                 from mart_customer_orders
-                where customer_key = ?
-                order by purchase_date desc
-                """,
-                [customer_key],
+                where customer_key = ? and purchase_date <= ?
+                order by purchase_date desc, order_id
+                """, [customer_key, as_of],
             ).fetchdf()
 
     def table_counts(self) -> pd.DataFrame:

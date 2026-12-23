@@ -1,0 +1,916 @@
+{
+  "all_orders": {
+    "customers": 96096,
+    "freight_cents": 225190954,
+    "item_revenue_cents": 1359164370,
+    "orders": 99441,
+    "payments_cents": 1600887212
+  },
+  "contract": "1.0.0",
+  "contract_sha256": "1fc5c549822ffd82489efd58a6bc24c1ed815fba070b0bcd12935cf8ae33cb91",
+  "history": {
+    "2017-05-15": {
+      "cases": {
+        "rows": 2,
+        "sha256": "47385f8068036fb8234bdebd751fd431070e719afe4f15566716dd1c37453544"
+      },
+      "cohorts": {
+        "rows": 38,
+        "sha256": "42a3a46d4d4a04090e949c0d62f2d6622196f7578b31510978a184c7ecd24b6a"
+      },
+      "customers": {
+        "rows": 9296,
+        "sha256": "f1402ad76a76103cbd5baa63346bcf1e8ccc647547b68c23eb062a3b6110014f"
+      },
+      "recovery": {
+        "rows": 12,
+        "sha256": "5895d8c426c11145981b2574c2a7476b7dd39ec57b9615d45211d6032c9d2090"
+      }
+    },
+    "2018-08-15": {
+      "cases": {
+        "rows": 2,
+        "sha256": "b53bdf1f27e7183db1e4f85897756918a1fb26dfcadd8605e3972f71c369feea"
+      },
+      "cohorts": {
+        "rows": 278,
+        "sha256": "c268d269eef08b941cb6a1491bc2529659999f33b069fbaa7b7f98602f243b0b"
+      },
+      "customers": {
+        "rows": 92920,
+        "sha256": "fb7f1dd36a9237acdfd0cd0ce2bb953c914e33ab1bb3476835c2de6809a37ed6"
+      },
+      "recovery": {
+        "rows": 12,
+        "sha256": "baf0cb8022eeb0990493973387f0f368f8bae532c839d97a86e5f84db2394a8a"
+      }
+    },
+    "2018-08-31": {
+      "cases": {
+        "rows": 2,
+        "sha256": "b53bdf1f27e7183db1e4f85897756918a1fb26dfcadd8605e3972f71c369feea"
+      },
+      "cohorts": {
+        "rows": 278,
+        "sha256": "f3a73d3d22fbe9f5dfdf27d3311de6eb92c5d67fb82147687b28dfc5332db234"
+      },
+      "customers": {
+        "rows": 94990,
+        "sha256": "f11388ad813b002b077989a0095142a40577a332dff55793d0c218873f928f4b"
+      },
+      "recovery": {
+        "rows": 12,
+        "sha256": "baf0cb8022eeb0990493973387f0f368f8bae532c839d97a86e5f84db2394a8a"
+      }
+    }
+  },
+  "projections": {
+    "lines": {
+      "rows": 112650,
+      "sha256": "84a35c90308750c5c374caf3ef3fdbf6ee681c83d7ed06d62686bc1738a56ce7"
+    },
+    "orders": {
+      "rows": 99441,
+      "sha256": "04a1ebf87a9e578026b61f00a02b200b9d6a933d8042790123a86247520fa3b1"
+    }
+  },
+  "scopes": {
+    "close30": {
+      "active_customers": 6154,
+      "average_ticket": 131.2905225,
+      "cancellation_rate": 0.01419126,
+      "cancelled_orders": 88,
+      "category_cents": {
+        "agro_industria_e_comercio": 502109,
+        "alimentos": 825618,
+        "alimentos_bebidas": 99871,
+        "artes": 141140,
+        "artes_e_artesanato": 90176,
+        "artigos_de_festas": 126279,
+        "artigos_de_natal": 56437,
+        "audio": 206940,
+        "automotivo": 4513297,
+        "bebes": 2010132,
+        "bebidas": 139974,
+        "beleza_saude": 11494767,
+        "brinquedos": 1712326,
+        "cama_mesa_banho": 5910602,
+        "casa_conforto": 202228,
+        "casa_construcao": 686616,
+        "cine_foto": 68528,
+        "climatizacao": 332790,
+        "consoles_games": 470549,
+        "construcao_ferramentas_construcao": 2241723,
+        "construcao_ferramentas_ferramentas": 125577,
+        "construcao_ferramentas_iluminacao": 750153,
+        "construcao_ferramentas_jardim": 280886,
+        "construcao_ferramentas_seguranca": 387122,
+        "cool_stuff": 1566868,
+        "dvds_blu_ray": 890,
+        "eletrodomesticos": 635283,
+        "eletrodomesticos_2": 988276,
+        "eletronicos": 970877,
+        "eletroportateis": 672126,
+        "esporte_lazer": 4907611,
+        "fashion_bolsas_e_acessorios": 781313,
+        "fashion_calcados": 47130,
+        "fashion_esporte": 6990,
+        "fashion_roupa_feminina": 12997,
+        "fashion_roupa_masculina": 18289,
+        "fashion_underwear_e_moda_praia": 21990,
+        "ferramentas_jardim": 1593974,
+        "fraldas_higiene": 23189,
+        "industria_comercio_e_negocios": 236469,
+        "informatica_acessorios": 3887303,
+        "instrumentos_musicais": 1043644,
+        "livros_importados": 74900,
+        "livros_interesse_geral": 148498,
+        "livros_tecnicos": 145579,
+        "malas_acessorios": 631231,
+        "market_place": 94927,
+        "moveis_cozinha_area_de_servico_jantar_e_jardim": 208648,
+        "moveis_decoracao": 3880178,
+        "moveis_escritorio": 607903,
+        "moveis_quarto": 219700,
+        "moveis_sala": 455445,
+        "musica": 49781,
+        "papelaria": 1443091,
+        "pc_gamer": 21900,
+        "pcs": 871150,
+        "perfumaria": 2456721,
+        "pet_shop": 2337630,
+        "portateis_casa_forno_e_cafe": 298043,
+        "portateis_cozinha_e_preparadores_de_alimentos": 183850,
+        "relogios_presentes": 6702746,
+        "sem_categoria": 239306,
+        "sinalizacao_e_seguranca": 177659,
+        "telefonia": 3431365,
+        "telefonia_fixa": 191118,
+        "utilidades_domesticas": 5750825
+      },
+      "category_priority_pool": {
+        "automotivo": [
+          0.54,
+          "Monitorar"
+        ],
+        "bebes": [
+          0.655,
+          "Monitorar"
+        ],
+        "beleza_saude": [
+          0.6475,
+          "Monitorar"
+        ],
+        "brinquedos": [
+          0.61,
+          "Monitorar"
+        ],
+        "cama_mesa_banho": [
+          0.595,
+          "Monitorar"
+        ],
+        "construcao_ferramentas_construcao": [
+          0.6825,
+          "Monitorar"
+        ],
+        "cool_stuff": [
+          0.705,
+          "Monitorar"
+        ],
+        "eletrodomesticos_2": [
+          0.565,
+          "Avaliação"
+        ],
+        "eletronicos": [
+          0.39,
+          "Monitorar"
+        ],
+        "esporte_lazer": [
+          0.4025,
+          "Monitorar"
+        ],
+        "ferramentas_jardim": [
+          0.275,
+          "Monitorar"
+        ],
+        "informatica_acessorios": [
+          0.4525,
+          "Monitorar"
+        ],
+        "instrumentos_musicais": [
+          0.4375,
+          "Monitorar"
+        ],
+        "moveis_decoracao": [
+          0.54,
+          "Monitorar"
+        ],
+        "papelaria": [
+          0.3025,
+          "Monitorar"
+        ],
+        "perfumaria": [
+          0.5875,
+          "Monitorar"
+        ],
+        "pet_shop": [
+          0.325,
+          "Monitorar"
+        ],
+        "relogios_presentes": [
+          0.735,
+          "Monitorar"
+        ],
+        "telefonia": [
+          0.475,
+          "Monitorar"
+        ],
+        "utilidades_domesticas": [
+          0.5775,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 6045,
+      "on_time_orders": 5681,
+      "on_time_rate": 0.93978495,
+      "orders": 6201,
+      "payment_cents": {
+        "boleto": 13494703,
+        "credit_card": 76114841,
+        "debit_card": 4374927,
+        "not_defined": 0,
+        "voucher": 3372980
+      },
+      "repeat_share": 0.02924927,
+      "returning_customers": 180,
+      "revenue_cents": 81413253,
+      "review_score": 4.26104905,
+      "reviews_evaluable": 6177,
+      "without_prior_eligible": 5974
+    },
+    "crossed_filters": {
+      "active_customers": 324,
+      "average_ticket": 101.62418462,
+      "cancellation_rate": 0.0,
+      "cancelled_orders": 0,
+      "category_cents": {
+        "beleza_saude": 2138360,
+        "esporte_lazer": 1164426
+      },
+      "category_priority_pool": {
+        "beleza_saude": [
+          0.675,
+          "Monitorar"
+        ],
+        "esporte_lazer": [
+          0.825,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 325,
+      "on_time_orders": 323,
+      "on_time_rate": 0.99384615,
+      "orders": 325,
+      "payment_cents": {
+        "credit_card": 3798085,
+        "voucher": 84764
+      },
+      "repeat_share": 0.04938272,
+      "returning_customers": 16,
+      "revenue_cents": 3302786,
+      "review_score": 4.45031056,
+      "reviews_evaluable": 322,
+      "without_prior_eligible": 308
+    },
+    "lines_only": {
+      "active_customers": 447,
+      "average_ticket": 101.17501119,
+      "cancellation_rate": 0.0,
+      "cancelled_orders": 0,
+      "category_cents": {
+        "cama_mesa_banho": 4522523
+      },
+      "category_priority_pool": {
+        "cama_mesa_banho": [
+          1.0,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 444,
+      "on_time_orders": 421,
+      "on_time_rate": 0.9481982,
+      "orders": 447,
+      "payment_cents": {
+        "boleto": 975053,
+        "credit_card": 4336960,
+        "debit_card": 312386,
+        "voucher": 66367
+      },
+      "repeat_share": 0.03131991,
+      "returning_customers": 14,
+      "revenue_cents": 4522523,
+      "review_score": 4.18961625,
+      "reviews_evaluable": 443,
+      "without_prior_eligible": 433
+    },
+    "midmonth": {
+      "active_customers": 2984,
+      "average_ticket": 137.61817822,
+      "cancellation_rate": 0.01452145,
+      "cancelled_orders": 44,
+      "category_cents": {
+        "agro_industria_e_comercio": 64998,
+        "alimentos": 38322,
+        "alimentos_bebidas": 20358,
+        "artes": 35010,
+        "artes_e_artesanato": 2199,
+        "artigos_de_natal": 6900,
+        "audio": 145510,
+        "automotivo": 1344226,
+        "bebes": 720936,
+        "bebidas": 10999,
+        "beleza_saude": 3492645,
+        "brinquedos": 1668399,
+        "cama_mesa_banho": 2799358,
+        "casa_conforto": 444949,
+        "casa_construcao": 160269,
+        "cine_foto": 11800,
+        "climatizacao": 160789,
+        "consoles_games": 176353,
+        "construcao_ferramentas_ferramentas": 80390,
+        "construcao_ferramentas_jardim": 291680,
+        "cool_stuff": 2457728,
+        "dvds_blu_ray": 5470,
+        "eletrodomesticos": 170419,
+        "eletrodomesticos_2": 306396,
+        "eletronicos": 771243,
+        "eletroportateis": 1305947,
+        "esporte_lazer": 3073833,
+        "fashion_bolsas_e_acessorios": 497288,
+        "fashion_calcados": 123760,
+        "fashion_esporte": 9988,
+        "fashion_roupa_feminina": 34510,
+        "fashion_roupa_masculina": 39770,
+        "fashion_underwear_e_moda_praia": 1770,
+        "ferramentas_jardim": 2337658,
+        "industria_comercio_e_negocios": 13990,
+        "informatica_acessorios": 3424973,
+        "instrumentos_musicais": 528991,
+        "livros_importados": 1999,
+        "livros_interesse_geral": 173459,
+        "livros_tecnicos": 26200,
+        "malas_acessorios": 767140,
+        "market_place": 302853,
+        "moveis_colchao_e_estofado": 21880,
+        "moveis_cozinha_area_de_servico_jantar_e_jardim": 81049,
+        "moveis_decoracao": 2443588,
+        "moveis_escritorio": 1185179,
+        "moveis_quarto": 256195,
+        "moveis_sala": 226810,
+        "musica": 2490,
+        "papelaria": 591199,
+        "pc_gamer": 25998,
+        "perfumaria": 1541803,
+        "pet_shop": 964939,
+        "relogios_presentes": 2464673,
+        "sem_categoria": 1049012,
+        "sinalizacao_e_seguranca": 595,
+        "tablets_impressao_imagem": 183498,
+        "telefonia": 825007,
+        "telefonia_fixa": 46130,
+        "utilidades_domesticas": 1736788
+      },
+      "category_priority_pool": {
+        "automotivo": [
+          0.365,
+          "Avaliação"
+        ],
+        "bebes": [
+          0.29,
+          "Monitorar"
+        ],
+        "beleza_saude": [
+          0.6075,
+          "Monitorar"
+        ],
+        "brinquedos": [
+          0.3575,
+          "Monitorar"
+        ],
+        "cama_mesa_banho": [
+          0.7325,
+          "Avaliação"
+        ],
+        "cool_stuff": [
+          0.7025,
+          "Monitorar"
+        ],
+        "eletronicos": [
+          0.6125,
+          "Avaliação"
+        ],
+        "eletroportateis": [
+          0.79,
+          "Avaliação"
+        ],
+        "esporte_lazer": [
+          0.565,
+          "Monitorar"
+        ],
+        "ferramentas_jardim": [
+          0.3425,
+          "Monitorar"
+        ],
+        "informatica_acessorios": [
+          0.5825,
+          "Monitorar"
+        ],
+        "malas_acessorios": [
+          0.3275,
+          "Monitorar"
+        ],
+        "moveis_decoracao": [
+          0.7575,
+          "Avaliação"
+        ],
+        "moveis_escritorio": [
+          0.6,
+          "Avaliação"
+        ],
+        "perfumaria": [
+          0.4425,
+          "Monitorar"
+        ],
+        "pet_shop": [
+          0.53,
+          "Monitorar"
+        ],
+        "relogios_presentes": [
+          0.6625,
+          "Monitorar"
+        ],
+        "sem_categoria": [
+          0.65,
+          "Avaliação"
+        ],
+        "telefonia": [
+          0.255,
+          "Monitorar"
+        ],
+        "utilidades_domesticas": [
+          0.3275,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 2888,
+      "on_time_orders": 2743,
+      "on_time_rate": 0.94979224,
+      "orders": 3030,
+      "payment_cents": {
+        "boleto": 10584261,
+        "credit_card": 36681787,
+        "debit_card": 382841,
+        "voucher": 1205031
+      },
+      "repeat_share": 0.00737265,
+      "returning_customers": 22,
+      "revenue_cents": 41698308,
+      "review_score": 4.05705256,
+      "reviews_evaluable": 3006,
+      "without_prior_eligible": 2962
+    },
+    "no_orders": {
+      "active_customers": 0,
+      "average_ticket": null,
+      "cancellation_rate": null,
+      "cancelled_orders": 0,
+      "category_cents": {},
+      "category_priority_pool": {},
+      "delivery_evaluable": 0,
+      "on_time_orders": 0,
+      "on_time_rate": null,
+      "orders": 0,
+      "payment_cents": {},
+      "repeat_share": null,
+      "returning_customers": 0,
+      "revenue_cents": 0,
+      "review_score": null,
+      "reviews_evaluable": 0,
+      "without_prior_eligible": 0
+    },
+    "no_reviews": {
+      "active_customers": 1,
+      "average_ticket": 169.99,
+      "cancellation_rate": 0.0,
+      "cancelled_orders": 0,
+      "category_cents": {
+        "moveis_escritorio": 16999
+      },
+      "category_priority_pool": {
+        "moveis_escritorio": [
+          1.0,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 1,
+      "on_time_orders": 1,
+      "on_time_rate": 1.0,
+      "orders": 1,
+      "payment_cents": {
+        "credit_card": 22772,
+        "voucher": 1505
+      },
+      "repeat_share": 0.0,
+      "returning_customers": 0,
+      "revenue_cents": 16999,
+      "review_score": null,
+      "reviews_evaluable": 0,
+      "without_prior_eligible": 1
+    },
+    "observed_zero": {
+      "active_customers": 1,
+      "average_ticket": 66.99,
+      "cancellation_rate": 0.0,
+      "cancelled_orders": 0,
+      "category_cents": {
+        "beleza_saude": 6699
+      },
+      "category_priority_pool": {
+        "beleza_saude": [
+          1.0,
+          "Atraso"
+        ]
+      },
+      "delivery_evaluable": 1,
+      "on_time_orders": 0,
+      "on_time_rate": 0.0,
+      "orders": 1,
+      "payment_cents": {
+        "boleto": 7615
+      },
+      "repeat_share": 0.0,
+      "returning_customers": 0,
+      "revenue_cents": 6699,
+      "review_score": 5.0,
+      "reviews_evaluable": 1,
+      "without_prior_eligible": 1
+    },
+    "one_itemless": {
+      "active_customers": 1,
+      "average_ticket": 0.0,
+      "cancellation_rate": 1.0,
+      "cancelled_orders": 1,
+      "category_cents": {},
+      "category_priority_pool": {},
+      "delivery_evaluable": 0,
+      "on_time_orders": 0,
+      "on_time_rate": null,
+      "orders": 1,
+      "payment_cents": {
+        "voucher": 6389
+      },
+      "repeat_share": 0.0,
+      "returning_customers": 0,
+      "revenue_cents": 0,
+      "review_score": 5.0,
+      "reviews_evaluable": 1,
+      "without_prior_eligible": 1
+    },
+    "previous30": {
+      "active_customers": 6183,
+      "average_ticket": 142.2335409,
+      "cancellation_rate": 0.00960461,
+      "cancelled_orders": 60,
+      "category_cents": {
+        "agro_industria_e_comercio": 728769,
+        "alimentos": 322398,
+        "alimentos_bebidas": 84363,
+        "artes": 176812,
+        "artes_e_artesanato": 65457,
+        "artigos_de_festas": 8000,
+        "artigos_de_natal": 48466,
+        "audio": 206264,
+        "automotivo": 4329715,
+        "bebes": 2306871,
+        "bebidas": 141266,
+        "beleza_saude": 10911760,
+        "brinquedos": 1685551,
+        "cama_mesa_banho": 5407751,
+        "casa_conforto": 320338,
+        "casa_conforto_2": 3870,
+        "casa_construcao": 621640,
+        "cine_foto": 117854,
+        "climatizacao": 278786,
+        "consoles_games": 719876,
+        "construcao_ferramentas_construcao": 1473337,
+        "construcao_ferramentas_ferramentas": 550120,
+        "construcao_ferramentas_iluminacao": 769889,
+        "construcao_ferramentas_jardim": 274737,
+        "construcao_ferramentas_seguranca": 208785,
+        "cool_stuff": 3013729,
+        "dvds_blu_ray": 8399,
+        "eletrodomesticos": 534481,
+        "eletrodomesticos_2": 1259732,
+        "eletronicos": 1174405,
+        "eletroportateis": 848755,
+        "esporte_lazer": 5459874,
+        "fashion_bolsas_e_acessorios": 627749,
+        "fashion_calcados": 82019,
+        "fashion_roupa_masculina": 40750,
+        "fashion_underwear_e_moda_praia": 10980,
+        "ferramentas_jardim": 2501652,
+        "flores": 4799,
+        "fraldas_higiene": 14980,
+        "industria_comercio_e_negocios": 469721,
+        "informatica_acessorios": 4098642,
+        "instrumentos_musicais": 775470,
+        "livros_importados": 26490,
+        "livros_interesse_geral": 360245,
+        "livros_tecnicos": 208082,
+        "malas_acessorios": 635732,
+        "market_place": 18678,
+        "moveis_colchao_e_estofado": 12990,
+        "moveis_cozinha_area_de_servico_jantar_e_jardim": 380694,
+        "moveis_decoracao": 4373999,
+        "moveis_escritorio": 1445511,
+        "moveis_quarto": 138690,
+        "moveis_sala": 734952,
+        "musica": 8580,
+        "papelaria": 1750803,
+        "pc_gamer": 67700,
+        "pcs": 1067900,
+        "perfumaria": 2198971,
+        "pet_shop": 1926397,
+        "portateis_casa_forno_e_cafe": 471596,
+        "portateis_cozinha_e_preparadores_de_alimentos": 17203,
+        "relogios_presentes": 9363721,
+        "sem_categoria": 462408,
+        "sinalizacao_e_seguranca": 278419,
+        "telefonia": 2922468,
+        "telefonia_fixa": 1013238,
+        "utilidades_domesticas": 6279014
+      },
+      "category_priority_pool": {
+        "automotivo": [
+          0.465,
+          "Monitorar"
+        ],
+        "bebes": [
+          0.63,
+          "Monitorar"
+        ],
+        "beleza_saude": [
+          0.905,
+          "Monitorar"
+        ],
+        "brinquedos": [
+          0.4525,
+          "Monitorar"
+        ],
+        "cama_mesa_banho": [
+          0.54,
+          "Monitorar"
+        ],
+        "construcao_ferramentas_construcao": [
+          0.54,
+          "Monitorar"
+        ],
+        "cool_stuff": [
+          0.6525,
+          "Monitorar"
+        ],
+        "eletrodomesticos_2": [
+          0.5475,
+          "Monitorar"
+        ],
+        "eletronicos": [
+          0.1375,
+          "Monitorar"
+        ],
+        "esporte_lazer": [
+          0.525,
+          "Monitorar"
+        ],
+        "ferramentas_jardim": [
+          0.2925,
+          "Monitorar"
+        ],
+        "informatica_acessorios": [
+          0.615,
+          "Monitorar"
+        ],
+        "moveis_decoracao": [
+          0.5575,
+          "Monitorar"
+        ],
+        "moveis_escritorio": [
+          0.7025,
+          "Avaliação"
+        ],
+        "papelaria": [
+          0.47,
+          "Monitorar"
+        ],
+        "perfumaria": [
+          0.1925,
+          "Monitorar"
+        ],
+        "pet_shop": [
+          0.285,
+          "Monitorar"
+        ],
+        "relogios_presentes": [
+          0.74,
+          "Avaliação"
+        ],
+        "telefonia": [
+          0.6775,
+          "Avaliação"
+        ],
+        "utilidades_domesticas": [
+          0.5725,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 6113,
+      "on_time_orders": 5877,
+      "on_time_rate": 0.96139375,
+      "orders": 6247,
+      "payment_cents": {
+        "boleto": 19497314,
+        "credit_card": 79570144,
+        "debit_card": 4582821,
+        "voucher": 2040564
+      },
+      "repeat_share": 0.02555394,
+      "returning_customers": 158,
+      "revenue_cents": 88853293,
+      "review_score": 4.25040323,
+      "reviews_evaluable": 6200,
+      "without_prior_eligible": 6025
+    },
+    "split_methods": {
+      "active_customers": 1435,
+      "average_ticket": 145.8854785,
+      "cancellation_rate": 0.01733703,
+      "cancelled_orders": 25,
+      "category_cents": {
+        "alimentos": 179721,
+        "alimentos_bebidas": 13798,
+        "artes": 19749,
+        "artes_e_artesanato": 12649,
+        "artigos_de_festas": 62100,
+        "artigos_de_natal": 33000,
+        "audio": 95190,
+        "automotivo": 1073607,
+        "bebes": 489328,
+        "bebidas": 62040,
+        "beleza_saude": 2763008,
+        "brinquedos": 423801,
+        "cama_mesa_banho": 1494817,
+        "casa_conforto": 45080,
+        "casa_construcao": 163744,
+        "cine_foto": 14390,
+        "climatizacao": 22900,
+        "consoles_games": 209349,
+        "construcao_ferramentas_construcao": 421685,
+        "construcao_ferramentas_ferramentas": 22030,
+        "construcao_ferramentas_iluminacao": 188277,
+        "construcao_ferramentas_jardim": 27380,
+        "construcao_ferramentas_seguranca": 112206,
+        "cool_stuff": 280263,
+        "eletrodomesticos": 153035,
+        "eletrodomesticos_2": 312490,
+        "eletronicos": 238073,
+        "eletroportateis": 101479,
+        "esporte_lazer": 1844804,
+        "fashion_bolsas_e_acessorios": 249338,
+        "fashion_calcados": 2990,
+        "fashion_underwear_e_moda_praia": 16000,
+        "ferramentas_jardim": 376359,
+        "fraldas_higiene": 4600,
+        "informatica_acessorios": 1039790,
+        "instrumentos_musicais": 142490,
+        "livros_interesse_geral": 31499,
+        "livros_tecnicos": 39884,
+        "malas_acessorios": 156789,
+        "market_place": 42249,
+        "moveis_cozinha_area_de_servico_jantar_e_jardim": 43550,
+        "moveis_decoracao": 1213553,
+        "moveis_escritorio": 154440,
+        "moveis_quarto": 84300,
+        "moveis_sala": 102069,
+        "musica": 36771,
+        "papelaria": 358399,
+        "pcs": 142450,
+        "perfumaria": 516990,
+        "pet_shop": 644525,
+        "portateis_casa_forno_e_cafe": 103400,
+        "portateis_cozinha_e_preparadores_de_alimentos": 10290,
+        "relogios_presentes": 2294382,
+        "sem_categoria": 56855,
+        "sinalizacao_e_seguranca": 56060,
+        "telefonia": 779680,
+        "telefonia_fixa": 35780,
+        "utilidades_domesticas": 1421211
+      },
+      "category_priority_pool": {
+        "automotivo": [
+          0.5925,
+          "Monitorar"
+        ],
+        "bebes": [
+          0.645,
+          "Monitorar"
+        ],
+        "beleza_saude": [
+          0.6,
+          "Monitorar"
+        ],
+        "brinquedos": [
+          0.46,
+          "Monitorar"
+        ],
+        "cama_mesa_banho": [
+          0.75,
+          "Monitorar"
+        ],
+        "construcao_ferramentas_construcao": [
+          0.4425,
+          "Monitorar"
+        ],
+        "cool_stuff": [
+          0.6075,
+          "Monitorar"
+        ],
+        "eletrodomesticos_2": [
+          0.72,
+          "Atraso"
+        ],
+        "eletronicos": [
+          0.615,
+          "Monitorar"
+        ],
+        "esporte_lazer": [
+          0.78,
+          "Monitorar"
+        ],
+        "fashion_bolsas_e_acessorios": [
+          0.3275,
+          "Monitorar"
+        ],
+        "ferramentas_jardim": [
+          0.3175,
+          "Monitorar"
+        ],
+        "informatica_acessorios": [
+          0.645,
+          "Monitorar"
+        ],
+        "moveis_decoracao": [
+          0.7325,
+          "Monitorar"
+        ],
+        "papelaria": [
+          0.1625,
+          "Monitorar"
+        ],
+        "perfumaria": [
+          0.2625,
+          "Monitorar"
+        ],
+        "pet_shop": [
+          0.255,
+          "Monitorar"
+        ],
+        "relogios_presentes": [
+          0.6975,
+          "Monitorar"
+        ],
+        "telefonia": [
+          0.3725,
+          "Monitorar"
+        ],
+        "utilidades_domesticas": [
+          0.515,
+          "Monitorar"
+        ]
+      },
+      "delivery_evaluable": 1404,
+      "on_time_orders": 1342,
+      "on_time_rate": 0.95584046,
+      "orders": 1442,
+      "payment_cents": {
+        "credit_card": 24110027,
+        "voucher": 978668
+      },
+      "repeat_share": 0.02926829,
+      "returning_customers": 42,
+      "revenue_cents": 21036686,
+      "review_score": 4.27089136,
+      "reviews_evaluable": 1436,
+      "without_prior_eligible": 1393
+    }
+  },
+  "source_release_sha256": "bf6643203a5d8e88c092d5e8e72722147757c11aef7f213316347aba74d72da1"
+}

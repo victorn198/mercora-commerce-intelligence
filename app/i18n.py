@@ -28,6 +28,8 @@ def dropdown_labels(lang: str):
 
 ENGLISH = {
     "Receita": "Revenue", "Pedidos": "Orders", "Clientes ativos": "Active customers", "Ticket médio": "Average order value",
+    "Pedidos no prazo / Pedidos com ambas as datas": "On-time orders / Orders with both dates",
+    "(Pedidos cancelados + indisponíveis) / Pedidos": "(Canceled + unavailable orders) / Orders",
     "Clientes recorrentes": "Repeat customers", "Entrega no prazo": "On-time delivery", "Cancelamentos": "Cancellations",
     "Retenção e recompra": "Retention & repeat purchases", "Clientes": "Customers", "Categoria": "Category", "Avaliação": "Rating",
     "No prazo": "On time", "Sinal": "Signal", "Receita diária": "Daily revenue", "Meios de pagamento": "Payment mix",
@@ -35,7 +37,7 @@ ENGLISH = {
     "Ritmo de receita": "Revenue pace", "Receita por estado": "Revenue by state", "Fila de ação": "Action queue",
     "Categorias que movem o resultado": "Categories driving performance", "Granularidade: categoria": "Granularity: category",
     "Granularidade: produto": "Granularity: product", "Retenção por coorte": "Cohort retention", "Segmentos RFM": "RFM segments",
-    "Clientes para recuperação": "Customers to recover", "Novos na janela": "New in window", "Recorrentes": "Repeat customers",
+    "Clientes para recuperação": "Customers to recover", "Sem compra elegível anterior": "No earlier eligible purchase", "Recorrentes": "Repeat customers",
     "Participação recorrente": "Repeat customer share", "Avaliação média": "Average rating", "Recência": "Recency",
     "Cliente": "Customer", "Cidade": "City", "Segmento": "Segment", "Dias até 2ª": "Days to 2nd", "Frete": "Freight",
     "Clientes encontrados": "Customers found", "Detalhe": "Details", "Receita histórica": "Lifetime revenue",
@@ -75,11 +77,11 @@ ENGLISH = {
     "Receita de itens": "Item revenue", "Taxa de cancelamento": "Cancellation rate",
     "Item do pedido": "Order item", "Pedido": "Order", "Período filtrado": "Filtered period", "Cliente por janela": "Customer by window", "Pedido avaliado": "Reviewed order",
     "Soma do preço dos itens selecionados, sem frete.": "Sum of selected item prices, excluding freight.",
-    "Contagem distinta de pedidos com itens no recorte selecionado.": "Distinct count of orders containing items in the selected scope.",
+    "Inclui pedidos sem itens, exceto quando o filtro de categoria ou vendedor exige um item correspondente.": "Includes orders without items, except when a category or seller filter requires a matching item.",
     "Clientes anonimizados com ao menos um pedido no recorte.": "Anonymized customers with at least one order in the selected scope.",
     "Receita de itens dividida pelos pedidos distintos.": "Item revenue divided by distinct orders.",
     "Parcela dos clientes ativos cuja primeira compra ocorreu antes da janela atual.": "Share of active customers whose first purchase occurred before the current window.",
-    "Pedidos entregues até a data estimada entre os pedidos com entrega conhecida.": "Orders delivered by the estimated date among orders with a known delivery date.",
+    "Pedidos entregues até o dia prometido, entre os pedidos com datas de entrega real e estimada.": "Orders delivered on or before the promised day among orders with both actual and estimated delivery dates.",
     "Pedidos cancelados ou indisponíveis sobre os pedidos do recorte.": "Canceled or unavailable orders divided by orders in the selected scope.",
     "Média das avaliações disponíveis, calculada uma vez por pedido.": "Average available review score, calculated once per order.",
 }
@@ -95,7 +97,7 @@ def translate(value, lang: str):
     if value in ENGLISH:
         return ENGLISH[value]
     prefixes = {
-        "Produtos em ": "Products in ", "Janela: ": "Window: ", "Até: ": "Through: ", "Vendedor: ": "Seller: ",
+        "Produtos em ": "Products in ", "Produto ": "Product ", "Janela: ": "Window: ", "Até: ": "Through: ", "Vendedor: ": "Seller: ",
         "Pagamento: ": "Payment: ", "Status geral: ": "Overall status: ", " registros exibidos": " rows shown",
         "Cliente ": "Customer ", " dias": " days",
     }

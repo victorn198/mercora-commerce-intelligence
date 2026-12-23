@@ -1,22 +1,18 @@
-# Demo and interview guide
+# Mercora: roteiro de decisão / decision walkthrough
 
-## Demonstracao em portugues (90 segundos)
+**PT · 90 segundos na revisão local**
+1. Abra Visão geral em 31/08/2018, 30 dias. A receita de itens caiu R$ 74.400. O texto separa a variação associada ao ticket daquela associada ao volume, sem sugerir causalidade. Compare os dois períodos; baixe o CSV para reproduzir a conta.
+2. Entre em Receita. A categoria líder representa cerca de 14% da receita no recorte padrão. Abra a categoria por teclado ou pelo gráfico; volte e filtre uma UF para conferir como o recorte muda.
+3. Entre em Retenção: a janela responde quem já havia comprado; a coorte mostra quem voltou em meses posteriores. Abra as contagens e confira os compradores ativos sobre o total da coorte.
+4. Selecione um cliente da fila de recuperação; veja os pedidos até aquela data e volte à fila, preservando idioma, data e filtros. Em Clientes, busque e selecione outro identificador. Não são nomes de pessoas ou previsões de comportamento.
+5. Em Data Trust, consulte os testes do snapshot e a fórmula de uma taxa. Uma taxa sem população avaliável aparece como **—** nos indicadores; uma taxa observada de zero continua zero.
 
-1. **Problema:** a lideranca precisava identificar rapidamente o que movia receita, recompra e qualidade de entrega, sem misturar fatos de pedidos, itens e pagamentos.
-2. **Solucao:** construi um pipeline reproduzivel de CSV para Python, DuckDB e marts SQL, consumidos por uma aplicacao Dash bilingue.
-3. **Command Center:** comeco pela situacao do periodo e pela fila de prioridades. Todos os valores, comparacoes e alertas sao calculados a partir dos filtros.
-4. **Investigacao:** em Revenue Explorer e Retention, uso filtros coordenados e drill-down para localizar categorias, regioes, vendedores e grupos de clientes responsaveis pelo resultado.
-5. **Acao e confianca:** Customer Explorer leva ao detalhe anonimizado; Data Trust explica origem, granularidade, definicao das metricas e testes de qualidade.
-6. **Decisao tecnica:** pedidos, itens e pagamentos permanecem separados para evitar multiplicacao de receita. A data operacional deixa explicito que a base cobre 2016-2018.
-
-## English demo (90 seconds)
-
-1. **Problem:** leaders needed to identify the drivers of revenue, repeat purchasing, and delivery quality without mixing order, item, and payment facts.
-2. **Solution:** I built a reproducible CSV-to-Python-to-DuckDB pipeline, SQL marts, and a bilingual Dash application.
-3. **Command Center:** I start with the selected period and the action queue. Values, comparisons, and alerts are calculated from the current filters.
-4. **Investigation:** Revenue Explorer and Retention provide coordinated filtering and drill-down across categories, regions, sellers, and customer groups.
-5. **Action and trust:** Customer Explorer exposes anonymous customer detail, while Data Trust documents lineage, grain, metric definitions, and quality checks.
-6. **Technical decision:** orders, items, and payments remain separate to prevent revenue multiplication. The operating date makes the 2016-2018 coverage explicit.
+**EN · 90 seconds in the local review**
+1. Open Overview, August 31, 2018, last 30 days. Inspect the R$74,400 fall in item revenue, its arithmetic volume/value decomposition, and the adjacent date ranges. Download the scoped comparison.
+2. Explore Revenue: drill from a category into products, go back, and filter a customer state. Item prices and recorded payment amounts are separate measures.
+3. Explore Retention: distinguish existing customers in the selected window from cohort repurchases. Read the counts behind the heatmap without relying on color or hover.
+4. Open a queued customer, inspect the eligible orders and return to the same scope. Search and switch to a different anonymized customer.
+5. Open Data Trust, inspect the snapshot checks and switch metric definitions. An unavailable denominator is not an observed zero.
 
 ## Perguntas de entrevista
 
