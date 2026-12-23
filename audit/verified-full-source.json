@@ -1,0 +1,50 @@
+{
+  "mode": "official CSV hash check + recomputation",
+  "contract": "1.0.0",
+  "witness_sha256": "d49d06498c7d57fc9dbbd8d728206cc503d045e389c4e8bdd3d303461c11e4e6",
+  "artifact_row_checks": {
+    "duckdb/mart_orders": 99441,
+    "parquet/mart_orders": 99441,
+    "duckdb/mart_sales_lines": 112650,
+    "parquet/mart_sales_lines": 112650,
+    "duckdb/mart_customers": 94990,
+    "parquet/mart_customers": 94990,
+    "duckdb/mart_cohorts": 278,
+    "parquet/mart_cohorts": 278,
+    "history/2017-05-15/customers": 9296,
+    "history/2017-05-15/cohorts": 38,
+    "history/2018-08-15/customers": 92920,
+    "history/2018-08-15/cohorts": 278,
+    "history/2018-08-31/customers": 94990,
+    "history/2018-08-31/cohorts": 278
+  },
+  "scope_checks": {
+    "close30": 17,
+    "previous30": 17,
+    "midmonth": 17,
+    "one_itemless": 17,
+    "no_orders": 17,
+    "observed_zero": 17,
+    "no_reviews": 17,
+    "lines_only": 17,
+    "split_methods": 17,
+    "crossed_filters": 17
+  },
+  "rendered_card_values": 160,
+  "limitations": [
+    "Not an audit of source-provider truth, every arbitrary filter combination, or live hosted browser state.",
+    "Only the documented canonical projections and scope matrix are compared; personal case narratives, chart labels, translation and geolocation are not exhaustively audited."
+  ],
+  "individual_case_and_recovery_cutoffs": [
+    "2017-05-15",
+    "2018-08-15",
+    "2018-08-31"
+  ],
+  "whole_population_metrics": {
+    "orders": 99441,
+    "customers": 96096,
+    "item_revenue_cents": 1359164370,
+    "payments_cents": 1600887212,
+    "freight_cents": 225190954
+  }
+}

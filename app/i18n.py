@@ -37,7 +37,7 @@ ENGLISH = {
     "Ritmo de receita": "Revenue pace", "Receita por estado": "Revenue by state", "Fila de ação": "Action queue",
     "Categorias que movem o resultado": "Categories driving performance", "Granularidade: categoria": "Granularity: category",
     "Granularidade: produto": "Granularity: product", "Retenção por coorte": "Cohort retention", "Segmentos RFM": "RFM segments",
-    "Clientes para recuperação": "Customers to recover", "Novos na janela": "New in window", "Recorrentes": "Repeat customers",
+    "Clientes para recuperação": "Customers to recover", "Sem compra elegível anterior": "No earlier eligible purchase", "Recorrentes": "Repeat customers",
     "Participação recorrente": "Repeat customer share", "Avaliação média": "Average rating", "Recência": "Recency",
     "Cliente": "Customer", "Cidade": "City", "Segmento": "Segment", "Dias até 2ª": "Days to 2nd", "Frete": "Freight",
     "Clientes encontrados": "Customers found", "Detalhe": "Details", "Receita histórica": "Lifetime revenue",

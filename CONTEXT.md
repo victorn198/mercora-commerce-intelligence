@@ -12,3 +12,7 @@ The executable paths stay in place. The two contracts sit under documentation so
 **Verification route.** For a cross-cutting change, use the [dashboard and pipeline QA guide](docs/QA.md) for independent business, browser and packaging checks. It records how the ICM routes and PStack review practices work together.
 
 **Handoff.** In the change's PR, record the affected metric or interaction, the files changed, the check actually run and its result. Note any skipped checks; do not replace a failed gate with an older screenshot or QA report.
+
+## When a number is questioned
+
+[Independent Olist evidence](audit/README.md) owns the expected answers. Use [the verification skill](.agents/skills/verify-mercora/SKILL.md) and the metric contract before changing a dashboard rate. Guards: `python -m audit.verify` (official-source witness vs. artifacts + cards); `--raw data/raw` (strict full input replay); `tests/test_independent_audit.py` (one-cent and historical definition mutations). A report in offline mode is not evidence of a new raw-file read.

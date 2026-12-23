@@ -22,3 +22,6 @@ docs/images/public-check.png
 
 # Local package staging and interrupted-build recovery (never publish).
 .mercora-package/
+
+# Local audit evidence (CI retains as an artifact).
+/source-audit.json

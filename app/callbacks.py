@@ -267,14 +267,14 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
     at_risk = repository.customer_table(state, limit=12, segments=("Em risco", "Hibernando"))
     at_risk = _table_frame(at_risk[["customer_key", "customer_state", "rfm_segment", "lifetime_orders", "lifetime_revenue", "recency_days"]], currency=("lifetime_revenue",), lang=lang)
     at_risk.columns = ["Cliente", "UF", "Segmento", "Pedidos", "Receita", "Recência"]
-    recurring = current["active_customers"] * current["repeat_share"]
-    new_customers = current["active_customers"] - recurring
-    previous_recurring = previous["active_customers"] * previous["repeat_share"]
-    previous_new = previous["active_customers"] - previous_recurring
+    recurring = current["returning_customers"]
+    without_prior_eligible = current["active_customers"] - recurring
+    previous_recurring = previous["returning_customers"]
+    previous_without_prior_eligible = previous["active_customers"] - previous_recurring
     cards = html.Div(
         [
             kpi_card("Clientes ativos", format_number(current["active_customers"], lang), _delta(current["active_customers"], previous["active_customers"]), lang=lang),
-            kpi_card("Novos na janela", format_number(new_customers, lang), _delta(new_customers, previous_new), lang=lang),
+            kpi_card("Sem compra elegível anterior", format_number(without_prior_eligible, lang), _delta(without_prior_eligible, previous_without_prior_eligible), lang=lang),
             kpi_card("Recorrentes", format_number(recurring, lang), _delta(recurring, previous_recurring), lang=lang),
             _measure_card("Participação recorrente", "repeat_share", format_percent, current, previous, lang),
             _measure_card("Entrega no prazo", "on_time_rate", format_percent, current, previous, lang),
@@ -374,6 +374,10 @@ def _trust_page(repository: AnalyticsRepository, quality_path: Path, lang: str =
         [
             trust_brief(quality, metadata, lang),
             calculation_notes("trust", lang),
+            html.Details([html.Summary("Independent checks and their limits" if lang=="en" else "Verificação independente e seus limites"),
+                html.P("The snapshot checks below are not a fresh reading of the original CSVs. A separate Python/SQLite audit derives its reference from nine pinned Olist files. Normal CI replays that reference against the shipped tables and KPI cards; full-source mode re-reads the CSVs." if lang=="en" else "Os testes abaixo verificam o snapshot; não são uma nova leitura dos CSVs. Uma auditoria separada em Python/SQLite gera a referência de nove arquivos Olist com hashes fixados. O CI normal compara essa referência às tabelas e aos cartões; o modo fonte completa relê os CSVs."),
+                html.A("Open versioned evidence and instructions" if lang=="en" else "Abrir evidências e instruções versionadas",href="https://github.com/victorn198/mercora-commerce-intelligence/tree/main/audit",target="_blank",rel="noopener noreferrer"),
+            ],className="calculation-notes",id="independent-audit"),
             html.Div(
                 [
                     kpi_card("Testes aprovados", format_number(sum(quality.get("checks", {}).values()), lang), None, subtitle="validações determinísticas", lang=lang),

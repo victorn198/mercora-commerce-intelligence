@@ -10,3 +10,5 @@
 
 
 **Editorial dashboard.** The two source contracts for styling are the [Tabler provenance and reproducible extraction](../../TABLER_PROVENANCE.md) and Mercora's [theme](../../../assets/styles.css). Keep the external declarations scoped and their notices in the runtime allowlist. Dashboard story functions consume only the current page's query results. Follow [decision briefs](../../../app/decision_briefs.py) for narrative selection and [workspace tools](../../../app/workspace_tools.py) for the comparison export and stable row identities. A blank cohort month is not 0%; a missing denominator is not a poor result. Verify 1-day, filtered-empty and historical cases in both languages. Explicitly separate local review evidence from the older public deployment.
+
+**Stakeholder-visible checks:** the [source oracle](../../../audit/README.md) exercises actual KPI components in both locales and tests the published denominators. A buyer with only canceled orders is not evidence of a new paying customer. The retention label is owned by that explicit business distinction.
