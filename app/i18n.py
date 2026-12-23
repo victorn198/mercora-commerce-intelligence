@@ -28,6 +28,8 @@ def dropdown_labels(lang: str):
 
 ENGLISH = {
     "Receita": "Revenue", "Pedidos": "Orders", "Clientes ativos": "Active customers", "Ticket médio": "Average order value",
+    "Pedidos no prazo / Pedidos com ambas as datas": "On-time orders / Orders with both dates",
+    "(Pedidos cancelados + indisponíveis) / Pedidos": "(Canceled + unavailable orders) / Orders",
     "Clientes recorrentes": "Repeat customers", "Entrega no prazo": "On-time delivery", "Cancelamentos": "Cancellations",
     "Retenção e recompra": "Retention & repeat purchases", "Clientes": "Customers", "Categoria": "Category", "Avaliação": "Rating",
     "No prazo": "On time", "Sinal": "Signal", "Receita diária": "Daily revenue", "Meios de pagamento": "Payment mix",
@@ -79,7 +81,7 @@ ENGLISH = {
     "Clientes anonimizados com ao menos um pedido no recorte.": "Anonymized customers with at least one order in the selected scope.",
     "Receita de itens dividida pelos pedidos distintos.": "Item revenue divided by distinct orders.",
     "Parcela dos clientes ativos cuja primeira compra ocorreu antes da janela atual.": "Share of active customers whose first purchase occurred before the current window.",
-    "Pedidos entregues até a data estimada entre os pedidos com entrega conhecida.": "Orders delivered by the estimated date among orders with a known delivery date.",
+    "Pedidos entregues até o dia prometido, entre os pedidos com datas de entrega real e estimada.": "Orders delivered on or before the promised day among orders with both actual and estimated delivery dates.",
     "Pedidos cancelados ou indisponíveis sobre os pedidos do recorte.": "Canceled or unavailable orders divided by orders in the selected scope.",
     "Média das avaliações disponíveis, calculada uma vez por pedido.": "Average available review score, calculated once per order.",
 }

@@ -114,7 +114,7 @@ class AnalyticsRepository:
         start = start or state.start_date
         end = end or state.as_of
         cte, params = self._cte(state, start, end)
-        params.append(start)
+        params.extend([start, start])
         query = cte + """
         select
             coalesce(sum(o.revenue), 0) as revenue,
@@ -122,6 +122,9 @@ class AnalyticsRepository:
             count(distinct o.customer_key) as active_customers,
             count(o.is_on_time) as delivery_evaluable,
             count(o.review_score) as reviews_evaluable,
+            count(*) filter (where o.is_on_time) as on_time_orders,
+            count(*) filter (where o.is_cancelled) as cancelled_orders,
+            count(distinct case when c.first_purchase_date < ? then o.customer_key end) as returning_customers,
             coalesce(sum(o.revenue) / nullif(count(*), 0), 0) as average_ticket,
             coalesce(
                 count(distinct case when c.first_purchase_date < ? then o.customer_key end)::double

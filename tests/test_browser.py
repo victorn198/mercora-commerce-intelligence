@@ -158,3 +158,25 @@ def test_mobile_keyboard_drill_and_language_preference(chrome, local_url):
         wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, ".category-picker summary"))
     finally:
         chrome.execute_cdp_cmd("Emulation.clearDeviceMetricsOverride", {})
+
+
+def test_calculation_notes_keyboard_and_filtered_witness(chrome, local_url):
+    from selenium.webdriver.common.by import By
+    from selenium.webdriver.common.keys import Keys
+    from selenium.webdriver.support import expected_conditions as ec
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    wait = WebDriverWait(chrome, 30)
+    chrome.set_window_size(390, 844)
+    chrome.get(local_url + "?page=command&lang=pt")
+    summary = wait.until(ec.element_to_be_clickable((By.CSS_SELECTOR, "#calculation-notes-command > summary")))
+    summary.send_keys(Keys.ENTER)
+    wait.until(ec.text_to_be_present_in_element((By.CSS_SELECTOR, "#calculation-notes-command[open] .rule-examples"), "5.681 ÷ 6.045 = 93,98%"))
+    assert chrome.execute_script("return document.documentElement.scrollWidth <= window.innerWidth")
+    summary.send_keys(Keys.SPACE)
+    wait.until(lambda d: not d.find_elements(By.CSS_SELECTOR, "#calculation-notes-command[open]"))
+    chrome.get(local_url + "?page=revenue&lang=en")
+    summary = wait.until(ec.element_to_be_clickable((By.CSS_SELECTOR, "#calculation-notes-revenue > summary")))
+    assert summary.text == "How these numbers are calculated"
+    summary.send_keys(Keys.ENTER)
+    wait.until(ec.text_to_be_present_in_element((By.CSS_SELECTOR, "#calculation-notes-revenue[open] .rule-examples"), "88 ÷ 6,201 = 1.42%"))

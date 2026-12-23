@@ -22,7 +22,7 @@ from .components import (
 from .decision_briefs import command_brief, revenue_brief, retention_brief, customer_brief, customer_readout, trust_brief
 from .figures import cohort_heatmap, horizontal_bar, payment_donut, segment_bar, trend_figure
 from .i18n import add_english_terms, dropdown_labels, options as localized_options, translate
-from .metric_definitions import METRICS
+from .metric_definitions import METRICS, calculation_notes
 from .repository import AnalyticsRepository, FilterState
 from .workspace_tools import case_route, period_comparison, selectable_cases, selected_customer
 
@@ -185,6 +185,7 @@ def _command_page(repository: AnalyticsRepository, state: FilterState, drill_sta
         [
             command_brief(state, current, previous, lang),
             _cards(current, previous, lang),
+            calculation_notes("command", lang, state, current),
             period_comparison(state, current, previous, lang),
             html.Div(
                 [
@@ -235,6 +236,7 @@ def _revenue_page(repository: AnalyticsRepository, state: FilterState, drill_sta
         [
             revenue_brief(state, current, category_summary, lang),
             cards,
+            calculation_notes("revenue", lang, state, current),
             period_comparison(state, current, previous, lang),
             html.Div(
                 [
@@ -294,6 +296,7 @@ def _retention_page(repository: AnalyticsRepository, state: FilterState, lang: s
         [
             retention_brief(state, current, cohorts, lang),
             cards,
+            calculation_notes("retention", lang, state, current),
             html.P(history_scope, className="scope-note"),
             html.Div(
                 [
@@ -318,6 +321,7 @@ def _customer_page(repository: AnalyticsRepository, state: FilterState, lang: st
     return html.Div(
         [
             customer_brief(state, lang),
+            calculation_notes("customers", lang, state),
             html.Button("Back to retention" if lang == "en" else "Voltar à retenção",
                         id="return-to-retention", n_clicks=0, className="btn workspace-case-button") if case else None,
             html.Div(
@@ -369,6 +373,7 @@ def _trust_page(repository: AnalyticsRepository, quality_path: Path, lang: str =
     return html.Div(
         [
             trust_brief(quality, metadata, lang),
+            calculation_notes("trust", lang),
             html.Div(
                 [
                     kpi_card("Testes aprovados", format_number(sum(quality.get("checks", {}).values()), lang), None, subtitle="validações determinísticas", lang=lang),
