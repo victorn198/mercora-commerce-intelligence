@@ -43,6 +43,19 @@ jobs:
           name: mercora-source-audit
           path: source-audit.json
           if-no-files-found: error
+      - name: Validate Excel finance workpaper and independent source witness
+        run: |
+          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.official_csv_rebuild }}" = "true" ]; then
+            python -m tools.finance_reconciliation --verify-only --raw data/raw > finance-audit.json
+          else
+            python -m tools.finance_reconciliation --verify-only > finance-audit.json
+          fi
+      - name: Retain finance workpaper audit evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: mercora-finance-audit
+          path: finance-audit.json
+          if-no-files-found: error
       - name: Run non-browser tests
         run: python -m pytest -m "not browser"
       - name: Exercise live navigation, translations and revenue filters in Chrome

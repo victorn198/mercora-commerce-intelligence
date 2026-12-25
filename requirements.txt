@@ -4,3 +4,7 @@ pytest==9.1.1
 requests==2.34.2
 selenium==4.46.0
 waitress==3.0.2
+
+# Offline finance-workpaper generation and verification.
+xlsxwriter==3.3.5
+openpyxl==3.1.5
