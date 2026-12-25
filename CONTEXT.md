@@ -16,3 +16,7 @@ The executable paths stay in place. The two contracts sit under documentation so
 ## When a number is questioned
 
 [Independent Olist evidence](audit/README.md) owns the expected answers. Use [the verification skill](.agents/skills/verify-mercora/SKILL.md) and the metric contract before changing a dashboard rate. Guards: `python -m audit.verify` (official-source witness vs. artifacts + cards); `--raw data/raw` (strict full input replay); `tests/test_independent_audit.py` (one-cent and historical definition mutations). A report in offline mode is not evidence of a new raw-file read.
+
+## Conferência financeira (Excel)
+
+[Contrato e fonte](docs/finance/README.md) → [SQL de pedido](sql/05_finance_reconciliation.sql) → [oráculo independente](audit/finance_oracle.py) → [workbook](docs/finance/conferencia-pedidos.xlsx). Rode `python -m tools.finance_reconciliation --verify-only`; use `--raw data/raw` só com os CSVs pinned. O agregado de pedidos completos não é o recorte comercial do dashboard; preserve ambos. O arquivo M é receita manual, não uma conexão incorporada. Não altere a testemunha para mascarar divergências.

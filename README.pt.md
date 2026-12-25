@@ -24,6 +24,10 @@ As cinco telas adaptam componentes reais do [Tabler 1.8.5](docs/TABLER_PROVENANC
 
 **Estado desta edição:** as capturas abaixo são desta revisão local; o link público continua apontando à versão publicada anteriormente. Para a interação completa, execute a aplicação localmente.
 
+## Extensão financeira: conferência de fechamento em Excel e SQL
+
+[Abra a planilha Excel](docs/finance/conferencia-pedidos.xlsx) · [Caso de negócio, regras e reprodução](docs/finance/README.md). A revisão por pedido da fonte Olist inteira separa ausências de registros e diferenças assinadas, com três casos e verificação independente nos CSVs. Não é conciliação bancária nem valor de prejuízo. Não foi certificado o Excel Desktop/Power Query.
+
 ## O desafio de negócio
 
 Líderes de comércio precisam descobrir **o que mudou, quais parcelas explicam a diferença numérica e o que investigar**. Isso é difícil nos arquivos operacionais porque receita, pagamentos, entregas, avaliações e clientes possuem granularidades diferentes.

@@ -11,3 +11,5 @@
 **Regression proof.** The PStack bug-fix replay deliberately removes `cohorts_at` from a disposable DB, refreshes its manifest, and executes the same March 2018 query a historical dashboard uses. An artifact-only gate used to pass this broken DB. The regression now requires rejection; the unmodified release must pass both historical queries. Run `python -m pytest -q tests/test_snapshot_release.py -k historical_macro`.
 
 **Independent acceptance:** the [Olist source oracle](../../../audit/README.md) does not import this pipeline. Changing a manifest is not sufficient to change the source-derived expected results.
+
+**Extensão de fechamento:** [contrato e decisão](../../finance/README.md); `python -m tools.finance_reconciliation --verify-only` confere o workbook e o hash de todos os pedidos contra a nova testemunha, sem rede. A variante `--raw data/raw` repete a leitura dos CSVs. A projeção SQL é independente do dashboard e preserva ausências, centavos e grão.

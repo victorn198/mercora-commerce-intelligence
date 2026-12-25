@@ -25,3 +25,8 @@ docs/images/public-check.png
 
 # Local audit evidence (CI retains as an artifact).
 /source-audit.json
+
+# Workpaper completo gerado localmente (a versão leve está versionada).
+/conferencia-pedidos-completa.xlsx
+
+/finance-audit.json

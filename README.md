@@ -31,6 +31,10 @@ All five screens adapt real components from [Tabler 1.8.5](docs/TABLER_PROVENANC
 
 **Review status:** screenshots below show this local revision. The public link still leads to the previous deployment. Run this checkout locally for the interactive version.
 
+## Finance extension: close review in Excel and SQL
+
+[Open the Excel workpaper](docs/finance/conferencia-pedidos.xlsx) · [Business case and reproduction](docs/finance/README.en.md). A separate order-grain review of the complete Olist source exposes missing payment/item records and signed discrepancies, with a three-case trace and independent raw-data verification. It is not a bank reconciliation or a claim of loss. No Excel Desktop/Power Query execution has been certified.
+
 ## The business challenge
 
 Commerce leaders need to know **what changed, which components explain the numerical difference, and what to investigate next**. Raw order files make that difficult because revenue, payments, delivery events, reviews, and customers exist at different grains.
